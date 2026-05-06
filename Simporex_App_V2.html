@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simporex — Import Chine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#1D9E75;--teal-l:#5DCAA5;--teal-d:rgba(29,158,117,0.12);--teal-d2:rgba(29,158,117,0.06);
+  --bg:#090D0C;--bg2:#0D1310;--bg3:#111A15;--surf:#192019;--surf2:#1E2820;
+  --brd:rgba(29,158,117,0.2);--brd2:rgba(255,255,255,0.06);--brd3:rgba(255,255,255,0.03);
+  --wh:#FFFFFF;--gr:#7A9490;--gr-l:#B8D0CA;--amb:#F0A030;--red:#E24B4A;
+  --sidebar:248px;--head:58px;
+  --pro-glow:rgba(240,160,48,0.15);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--wh);min-height:100vh;overflow-x:hidden}
+
+/* ── GRAIN ── */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+
+/* ══════════ LOGIN SCREEN ══════════ */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.login-box{width:100%;max-width:400px;text-align:center}
+.login-logo{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:.05em;margin-bottom:.35rem}
+.login-logo span{color:var(--teal)}
+.login-tagline{font-size:.8rem;color:var(--gr);margin-bottom:2.5rem;letter-spacing:.08em;text-transform:uppercase}
+.login-tabs{display:flex;background:var(--bg3);border:1px solid var(--brd2);border-radius:10px;padding:4px;margin-bottom:1.5rem;gap:4px}
+.ltab{flex:1;padding:8px;font-size:.8rem;font-weight:600;border-radius:7px;cursor:pointer;border:none;background:transparent;color:var(--gr);font-family:'DM Sans',sans-serif;transition:all .2s;letter-spacing:.02em}
+.ltab.active{background:var(--surf);color:var(--wh);border:1px solid var(--brd2)}
+.ltab.pro-tab.active{background:var(--teal-d);color:var(--teal-l);border-color:var(--brd)}
+.login-label{font-size:.72rem;color:var(--gr-l);text-align:left;margin-bottom:.4rem;display:block;letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+.login-input{width:100%;background:var(--bg3);border:1px solid var(--brd2);border-radius:9px;padding:11px 14px;font-size:.88rem;color:var(--wh);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:1rem;transition:border-color .2s}
+.login-input:focus{border-color:var(--brd)}
+.login-input::placeholder{color:var(--gr)}
+.login-btn{width:100%;background:var(--teal);color:#fff;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;padding:13px;border-radius:9px;border:none;cursor:pointer;letter-spacing:.03em;transition:all .2s}
+.login-btn:hover{background:#179060;transform:translateY(-1px)}
+.login-err{color:var(--red);font-size:.78rem;margin-top:.6rem;min-height:1.2rem}
+.login-divider{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0;color:var(--gr);font-size:.75rem}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--brd2)}
+.login-public-btn{width:100%;background:transparent;border:1px solid var(--brd2);color:var(--gr-l);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:10px;border-radius:9px;cursor:pointer;transition:all .2s}
+.login-public-btn:hover{border-color:var(--brd);color:var(--wh)}
+.login-note{font-size:.72rem;color:var(--gr);margin-top:1.25rem;line-height:1.6}
+
+/* ══════════ APP LAYOUT ══════════ */
+#app-screen{display:none;position:relative;z-index:1}
+.app{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+aside{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--brd2);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:50;overflow-y:auto}
+.logo-area{padding:1.25rem 1.4rem;border-bottom:1px solid var(--brd2)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;letter-spacing:.05em}
+.logo em{font-style:normal;color:var(--teal)}
+.logo-sub{font-size:.64rem;color:var(--gr);margin-top:2px;text-transform:uppercase;letter-spacing:.1em}
+nav{flex:1;padding:.6rem 0}
+.nav-section{font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gr);padding:.7rem 1.4rem .3rem;opacity:.6}
+.nav-item{display:flex;align-items:center;gap:.55rem;padding:.5rem 1.4rem;font-size:.8rem;font-weight:500;color:var(--gr-l);cursor:pointer;transition:all .15s;border-left:2px solid transparent;text-decoration:none;position:relative}
+.nav-item:hover{background:rgba(255,255,255,.025);color:var(--wh)}
+.nav-item.active{color:var(--teal-l);border-left-color:var(--teal);background:var(--teal-d2)}
+.nav-item svg{width:13px;height:13px;flex-shrink:0;opacity:.7}
+.nav-badge{font-size:.6rem;background:var(--teal-d);border:1px solid var(--brd);color:var(--teal-l);border-radius:10px;padding:1px 6px;margin-left:auto}
+.nav-lock{font-size:.65rem;color:var(--amb);margin-left:auto;opacity:.8}
+.pack-footer{padding:1rem 1.4rem;border-top:1px solid var(--brd2)}
+.pack-pill{display:inline-block;font-size:.66rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase}
+.pill-starter{background:rgba(255,255,255,.05);color:var(--gr-l);border:1px solid var(--brd2)}
+.pill-pro{background:var(--teal-d);color:var(--teal-l);border:1px solid var(--brd)}
+.pill-public{background:rgba(240,160,48,.1);color:var(--amb);border:1px solid rgba(240,160,48,.25)}
+.pack-footer-txt{font-size:.68rem;color:var(--gr);margin-top:.4rem;line-height:1.5}
+.logout-btn{display:block;width:100%;margin-top:.75rem;background:transparent;border:1px solid var(--brd2);color:var(--gr);font-family:'DM Sans',sans-serif;font-size:.75rem;padding:6px;border-radius:7px;cursor:pointer;transition:all .15s}
+.logout-btn:hover{border-color:var(--brd2);color:var(--wh)}
+
+/* ── MAIN ── */
+main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:var(--head);background:rgba(9,13,12,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd2);display:flex;align-items:center;padding:0 1.75rem;gap:1rem;position:sticky;top:0;z-index:40}
+.topbar-info{flex:1}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem}
+.topbar-sub{font-size:.72rem;color:var(--gr);margin-top:1px}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+.content{flex:1;padding:1.75rem;max-width:980px}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeIn .35s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS & GRID ── */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.85rem}
+.card{background:var(--bg3);border:1px solid var(--brd2);border-radius:13px;padding:1.4rem;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--brd)}
+.card-sm{padding:1rem 1.2rem;border-radius:10px}
+.card-action{cursor:pointer}
+.card-action:hover{transform:translateY(-2px)}
+
+/* ── STAT CARDS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.85rem;margin-bottom:1.75rem}
+.stat{background:var(--bg3);border:1px solid var(--brd2);border-radius:11px;padding:1rem 1.2rem}
+.stat-n{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--teal-l);display:block;line-height:1;letter-spacing:-.03em}
+.stat-l{font-size:.66rem;color:var(--gr);text-transform:uppercase;letter-spacing:.1em;margin-top:3px;display:block}
+
+/* ── SEC LABEL ── */
+.sec-label{font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:1.35rem;padding-bottom:.55rem;border-bottom:1px solid var(--brd)}
+
+/* ── LOCK OVERLAY ── */
+.lock-zone{position:relative}
+.lock-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,12,0) 0%,rgba(9,13,12,0.82) 45%,rgba(9,13,12,0.97) 100%);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1.5rem;z-index:10;cursor:pointer}
+.lock-overlay:hover .unlock-btn{background:#179060}
+.lock-icon{font-size:1.4rem;margin-bottom:.6rem}
+.lock-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;color:var(--wh);margin-bottom:.3rem;text-align:center}
+.lock-desc{font-size:.75rem;color:var(--gr-l);text-align:center;margin-bottom:1rem;line-height:1.55}
+.unlock-btn{background:var(--teal);color:#fff;font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;padding:9px 20px;border-radius:50px;border:none;cursor:pointer;transition:background .2s;letter-spacing:.03em}
+
+/* Pro glow lock */
+.lock-overlay.pro-lock{background:linear-gradient(180deg,transparent 0%,rgba(9,13,12,0.75) 40%,rgba(9,13,12,0.96) 100%)}
+
+/* ── MODULES ── */
+.mod-list{border-radius:13px;overflow:hidden;border:1px solid var(--brd2)}
+.mod-row{background:var(--bg3);border-bottom:1px solid var(--brd3);transition:background .15s}
+.mod-row:last-child{border-bottom:none}
+.mod-row:hover{background:var(--surf)}
+.mod-head{display:flex;align-items:center;gap:.85rem;padding:.95rem 1.2rem;cursor:pointer;user-select:none}
+.mod-tag{font-size:.63rem;font-weight:700;letter-spacing:.1em;color:var(--teal-l);background:var(--teal-d);border:1px solid var(--brd);border-radius:5px;padding:2px 7px;flex-shrink:0}
+.mod-info{flex:1;min-width:0}
+.mod-title{font-family:'Syne',sans-serif;font-size:.86rem;font-weight:600;color:var(--wh)}
+.mod-meta{font-size:.7rem;color:var(--gr);margin-top:1px}
+.mod-arrow{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid var(--brd2);display:flex;align-items:center;justify-content:center;color:var(--gr);font-size:.6rem;transition:all .2s;flex-shrink:0}
+.mod-row.open .mod-arrow{background:var(--teal-d);border-color:var(--brd);color:var(--teal-l);transform:rotate(180deg)}
+.mod-body{display:none;padding:0 1.2rem 1.2rem}
+.mod-row.open .mod-body{display:block}
+.vid-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:9px;overflow:hidden;margin-bottom:.85rem;border:1px solid var(--brd2)}
+.vid-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+.res-row{display:flex;flex-wrap:wrap;gap:.45rem}
+.res-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:6px;font-size:.74rem;font-weight:500;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.res-pdf{background:rgba(240,160,48,.08);border-color:rgba(240,160,48,.2);color:var(--amb)}
+.res-pdf:hover{background:rgba(240,160,48,.15)}
+.res-slides{background:var(--teal-d);border-color:var(--brd);color:var(--teal-l)}
+.res-slides:hover{background:rgba(29,158,117,.2)}
+
+/* ── FILTERS ── */
+.filter-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem;align-items:center}
+.fbtn{padding:4px 11px;border-radius:20px;font-size:.73rem;font-weight:500;cursor:pointer;border:1px solid var(--brd2);background:transparent;color:var(--gr-l);font-family:'DM Sans',sans-serif;transition:all .15s}
+.fbtn:hover{border-color:var(--brd);color:var(--wh)}
+.fbtn.active{background:var(--teal-d);border-color:var(--brd);color:var(--teal-l)}
+.search-wrap input{background:var(--bg3);border:1px solid var(--brd2);border-radius:8px;padding:5px 11px;font-size:.8rem;color:var(--wh);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;width:220px}
+.search-wrap input:focus{border-color:var(--brd)}
+.search-wrap input::placeholder{color:var(--gr)}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--brd2);border-radius:11px}
+table{width:100%;border-collapse:collapse}
+th{font-size:.63rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gr);padding:.6rem .9rem;text-align:left;border-bottom:1px solid var(--brd2)}
+td{font-size:.78rem;color:var(--gr-l);padding:.65rem .9rem;border-bottom:1px solid var(--brd3)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.012)}
+.td-name{color:var(--wh);font-weight:500}
+.td-price{color:var(--teal-l)}
+.bage{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:.58rem;font-weight:700}
+.bage-y{background:var(--teal-d);color:var(--teal-l);border:1px solid var(--brd)}
+.bage-n{background:rgba(255,255,255,.04);color:var(--gr);border:1px solid var(--brd2)}
+.ali-link{color:var(--teal-l);text-decoration:none;font-size:.7rem;opacity:.75;transition:opacity .15s}
+.ali-link:hover{opacity:1}
+.blurred-row td{filter:blur(4px);pointer-events:none;user-select:none}
+.sup-count{font-size:.7rem;color:var(--gr);margin-top:.6rem}
+
+/* ── CALC ── */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+@media(max-width:620px){.calc-grid{grid-template-columns:1fr}}
+.calc-title{font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:.9rem;padding-bottom:.5rem;border-bottom:1px solid var(--brd)}
+.field{margin-bottom:.75rem}
+.field label{display:block;font-size:.72rem;color:var(--gr-l);margin-bottom:.3rem}
+.field input,.field select{width:100%;background:var(--bg2);border:1px solid var(--brd2);border-radius:7px;padding:7px 10px;font-size:.82rem;color:var(--wh);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus{border-color:var(--brd)}
+.result-box{background:rgba(29,158,117,.07);border:1px solid var(--brd);border-radius:11px;padding:1.25rem}
+.rline{display:flex;justify-content:space-between;align-items:center;padding:.38rem 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:.79rem}
+.rline:last-child{border-bottom:none;margin-top:.4rem;padding-top:.55rem}
+.rline .lbl{color:var(--gr-l)}
+.rline .val{font-weight:600;color:var(--wh)}
+.rline.total .lbl{color:var(--teal-l);font-weight:700;font-family:'Syne',sans-serif;font-size:.85rem}
+.rline.total .val{color:var(--teal-l);font-size:1.05rem;font-family:'Syne',sans-serif;font-weight:800}
+.mbar{height:5px;background:var(--brd2);border-radius:3px;margin-top:.65rem;overflow:hidden}
+.mfill{height:100%;border-radius:3px;transition:width .6s ease;background:linear-gradient(90deg,var(--teal),var(--teal-l))}
+
+/* ── GUIDE ── */
+.day-block{margin-bottom:.9rem;border:1px solid var(--brd2);border-radius:11px;overflow:hidden}
+.day-head{background:var(--surf);padding:.65rem 1.1rem;display:flex;align-items:center;gap:.65rem}
+.day-tag{font-family:'Syne',sans-serif;font-size:.63rem;font-weight:700;color:var(--teal-l);background:var(--teal-d);border:1px solid var(--brd);border-radius:5px;padding:2px 7px;letter-spacing:.08em}
+.day-title-txt{font-size:.82rem;font-weight:600;color:var(--wh)}
+.day-body{padding:.4rem}
+.act-item{display:flex;align-items:flex-start;gap:.65rem;padding:.55rem .7rem;border-radius:7px;cursor:pointer;transition:background .15s}
+.act-item:hover{background:rgba(255,255,255,.02)}
+.act-item.done .act-txt{text-decoration:line-through;opacity:.45}
+.chk{width:15px;height:15px;border-radius:4px;border:1px solid var(--brd2);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s}
+.chk.on{background:var(--teal);border-color:var(--teal)}
+.chk.on::after{content:'✓';color:#fff;font-size:.52rem;font-weight:700}
+.act-txt{font-size:.79rem;color:var(--gr-l);line-height:1.45}
+.act-detail{font-size:.69rem;color:var(--gr);margin-top:1px}
+
+/* ── AI ── */
+.ai-wrap{background:var(--bg3);border:1px solid var(--brd2);border-radius:12px;padding:1.35rem}
+.ai-desc{font-size:.8rem;color:var(--gr-l);margin-bottom:.9rem;line-height:1.6}
+.ai-textarea{width:100%;background:var(--bg2);border:1px solid var(--brd2);border-radius:9px;padding:.85rem 1rem;font-size:.82rem;color:var(--wh);font-family:'DM Sans',sans-serif;outline:none;resize:vertical;min-height:75px;transition:border-color .2s}
+.ai-textarea:focus{border-color:var(--brd)}
+.ai-btn{display:inline-flex;align-items:center;gap:6px;background:var(--teal);color:#fff;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;padding:9px 18px;border-radius:50px;border:none;cursor:pointer;margin-top:.65rem;transition:all .2s;letter-spacing:.02em}
+.ai-btn:hover{background:#179060;transform:translateY(-1px)}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.ai-out{background:var(--bg2);border:1px solid var(--brd2);border-radius:9px;padding:1rem;margin-top:.85rem;font-size:.8rem;color:var(--gr-l);line-height:1.7;display:none;white-space:pre-wrap}
+.ai-out.show{display:block}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── COMMUNITY ── */
+.community-block{background:linear-gradient(135deg,#0b1f14,#081510);border:1px solid rgba(29,158,117,.25);border-radius:15px;padding:2rem;text-align:center}
+.community-icon{font-size:2rem;margin-bottom:.7rem;display:block}
+.community-block h3{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:.45rem}
+.community-block p{font-size:.8rem;color:var(--gr-l);max-width:400px;margin:.4rem auto 1.2rem;line-height:1.65}
+.wa-btn{display:inline-flex;align-items:center;gap:7px;background:#25D366;color:#fff;font-weight:700;font-size:.82rem;padding:11px 22px;border-radius:50px;text-decoration:none;transition:all .2s;font-family:'Syne',sans-serif;border:none;cursor:pointer}
+.wa-btn:hover{background:#1ebe59;transform:translateY(-1px)}
+
+.community-form{margin-top:1.1rem;display:flex;flex-direction:column;gap:.6rem;max-width:360px;margin-left:auto;margin-right:auto}
+.community-form label{font-size:.72rem;color:var(--gr-l);text-align:left;letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+.community-form input{background:rgba(255,255,255,.06);border:1px solid var(--brd2);border-radius:9px;padding:10px 14px;font-size:.85rem;color:var(--wh);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;width:100%}
+.community-form input:focus{border-color:var(--brd)}
+.community-form input::placeholder{color:var(--gr)}
+.community-form .wa-btn{width:100%;justify-content:center;background:var(--teal);padding:11px}
+.community-form .wa-btn:hover{background:#179060}
+.comm-success{background:var(--teal-d);border:1px solid var(--brd);border-radius:9px;padding:1rem;font-size:.82rem;color:var(--teal-l);text-align:center;display:none;margin-top:.75rem;line-height:1.6}
+.comm-success.show{display:block}
+
+.wa-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-top:.9rem}
+.wa-tag{font-size:.68rem;color:var(--gr);background:rgba(255,255,255,.04);border:1px solid var(--brd2);border-radius:20px;padding:2px 9px}
+
+/* ── PROGRESS ── */
+.prog-box{background:rgba(255,255,255,.025);border:1px solid var(--brd2);border-radius:9px;padding:.9rem 1.1rem;margin-bottom:1.6rem}
+.prog-hd{display:flex;justify-content:space-between;font-size:.72rem;color:var(--gr);margin-bottom:.45rem}
+.prog-bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-l));border-radius:2px;transition:width 1s ease}
+
+/* ── UPGRADE BANNER ── */
+.upgrade-banner{background:linear-gradient(135deg,rgba(240,160,48,.08),rgba(240,160,48,.03));border:1px solid rgba(240,160,48,.2);border-radius:12px;padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1.25rem;margin-bottom:1.75rem}
+.upgrade-banner .icon{font-size:1.5rem;flex-shrink:0}
+.upgrade-banner .txt h4{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--wh);margin-bottom:.2rem}
+.upgrade-banner .txt p{font-size:.75rem;color:var(--gr-l);line-height:1.5}
+.upgrade-cta{margin-left:auto;flex-shrink:0;background:var(--amb);color:#fff;font-family:'Syne',sans-serif;font-size:.76rem;font-weight:700;padding:8px 16px;border-radius:50px;border:none;cursor:pointer;white-space:nowrap;transition:all .2s;text-decoration:none;display:inline-block}
+.upgrade-cta:hover{background:#e0901a;transform:translateY(-1px)}
+
+/* ── DEMO CALCULATOR (public page) ── */
+.demo-intro{text-align:center;padding:2.5rem 1.5rem 1.5rem}
+.demo-intro h1{font-family:'Syne',sans-serif;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;line-height:1.1;letter-spacing:-.025em;margin-bottom:.75rem}
+.demo-intro h1 em{font-style:normal;color:var(--teal)}
+.demo-intro p{font-size:.88rem;color:var(--gr-l);max-width:480px;margin:0 auto 1.75rem;line-height:1.65}
+.demo-calc-box{max-width:640px;margin:0 auto;background:var(--bg3);border:1px solid var(--brd2);border-radius:14px;padding:1.5rem}
+.demo-fields{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-bottom:1rem}
+@media(max-width:500px){.demo-fields{grid-template-columns:1fr}}
+.demo-result{background:rgba(29,158,117,.07);border:1px solid var(--brd);border-radius:10px;padding:1.25rem;text-align:center}
+.demo-marge-num{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.demo-marge-label{font-size:.75rem;color:var(--gr-l);margin-top:.35rem}
+.demo-locked-teaser{margin-top:1.25rem;padding:1rem;background:rgba(240,160,48,.06);border:1px dashed rgba(240,160,48,.25);border-radius:9px;text-align:center}
+.demo-locked-teaser p{font-size:.78rem;color:var(--gr-l);margin-bottom:.65rem;line-height:1.55}
+.demo-features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin:1.25rem 0}
+.demo-feat{background:var(--bg2);border:1px solid var(--brd2);border-radius:8px;padding:.75rem;display:flex;align-items:flex-start;gap:.6rem}
+.demo-feat.locked{opacity:.55;position:relative}
+.demo-feat.locked::after{content:'🔒';position:absolute;top:.5rem;right:.6rem;font-size:.65rem}
+.demo-feat-icon{font-size:1rem;flex-shrink:0}
+.demo-feat-txt{font-size:.74rem;color:var(--gr-l);line-height:1.45}
+.demo-feat-txt strong{display:block;color:var(--wh);font-size:.78rem;margin-bottom:1px}
+
+/* ── MODALS ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:1.5rem}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--brd2);border-radius:15px;padding:2rem;width:100%;max-width:400px;text-align:center}
+.modal h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.modal p{font-size:.8rem;color:var(--gr-l);margin-bottom:1.5rem;line-height:1.6}
+.modal .upgrade-cta{width:100%;text-align:center;padding:12px;font-size:.85rem}
+.modal-close{display:block;margin-top:.75rem;background:transparent;border:none;color:var(--gr);font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  :root{--sidebar:0px}
+  aside{transform:translateX(-100%)}
+  main{margin-left:0}
+  .content{padding:1.1rem}
+}
+
+/* ══════ INTRO ANIMATION ══════ */
+#intro-anim {
+  position: fixed; inset: 0; background: var(--bg); z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0;
+}
+.intro-logo-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  animation: introFadeIn .8s ease forwards;
+  opacity: 0;
+}
+@keyframes introFadeIn { to { opacity: 1; } }
+.intro-logo-mark {
+  width: 72px; height: 72px; border-radius: 18px;
+  background: var(--teal-d); border: 1.5px solid var(--brd);
+  display: flex; align-items: center; justify-content: center;
+  animation: introScale 1s cubic-bezier(.34,1.56,.64,1) .1s both;
+}
+@keyframes introScale { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.intro-logo-mark svg { width: 36px; height: 36px; }
+.intro-wordmark {
+  font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800;
+  letter-spacing: .06em; color: var(--wh);
+  animation: introFadeUp .6s ease .4s both;
+}
+.intro-wordmark span { color: var(--teal); }
+@keyframes introFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.intro-tagline {
+  font-size: .72rem; color: var(--gr); text-transform: uppercase;
+  letter-spacing: .18em; margin-top: -.2rem;
+  animation: introFadeUp .6s ease .55s both;
+}
+.intro-stats {
+  display: flex; gap: 2.5rem; margin-top: 2.5rem;
+  animation: introFadeUp .6s ease .7s both;
+}
+.intro-stat { text-align: center; }
+.intro-stat-n {
+  font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800;
+  color: var(--teal-l); display: block; line-height: 1;
+}
+.intro-stat-l { font-size: .63rem; color: var(--gr); text-transform: uppercase; letter-spacing: .12em; margin-top: 4px; display: block; }
+.intro-pack-badge {
+  margin-top: 2rem;
+  animation: introFadeUp .6s ease .85s both;
+}
+.intro-pack-inner {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--teal-d); border: 1px solid var(--brd);
+  border-radius: 50px; padding: .45rem 1.1rem;
+  font-size: .75rem; font-weight: 600; color: var(--teal-l);
+  letter-spacing: .06em;
+}
+.intro-pack-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+.intro-entering {
+  margin-top: 2.5rem; font-size: .72rem; color: var(--gr);
+  letter-spacing: .1em; text-transform: uppercase;
+  animation: introFadeUp .6s ease 1s both;
+}
+.intro-bar-wrap {
+  width: 160px; height: 2px; background: rgba(255,255,255,.06);
+  border-radius: 2px; overflow: hidden; margin-top: .6rem;
+  animation: introFadeUp .6s ease 1s both;
+}
+.intro-bar-fill {
+  height: 100%; background: var(--teal);
+  border-radius: 2px; width: 0%;
+  transition: width 1.6s cubic-bezier(.4,0,.2,1);
+}
+/* slide out */
+@keyframes introSlideOut {
+  to { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+}
+.intro-exit { animation: introSlideOut .5s ease forwards; }
+
+</style>
+</head>
+<body>
+
+<div id="intro-anim" style="display:none;position:fixed;inset:0;background:#090D0C;z-index:2000;flex-direction:column;align-items:center;justify-content:center">
+  <div style="text-align:center">
+    <div id="intro-logo" style="width:76px;height:76px;border-radius:20px;background:rgba(29,158,117,0.12);border:1.5px solid rgba(29,158,117,0.25);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;transform:scale(0);transition:transform .7s cubic-bezier(.34,1.56,.64,1)">
+      <svg viewBox="0 0 48 48" fill="none" style="width:38px;height:38px">
+        <circle cx="24" cy="24" r="10" stroke="#1D9E75" stroke-width="2"/>
+        <ellipse cx="24" cy="24" rx="20" ry="8" stroke="#1D9E75" stroke-width="1.5" transform="rotate(-30 24 24)"/>
+        <ellipse cx="24" cy="24" rx="20" ry="8" stroke="#1D9E75" stroke-width="1.5" transform="rotate(30 24 24)"/>
+        <circle cx="24" cy="8" r="3" fill="#5DCAA5"/>
+      </svg>
+    </div>
+    <div id="intro-word" style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:.06em;color:#fff;opacity:0;transition:opacity .5s ease,transform .5s ease;transform:translateY(8px)">SIMPOREX<span style="color:#1D9E75">.</span></div>
+    <div id="intro-tag" style="font-size:.7rem;color:#7A9490;text-transform:uppercase;letter-spacing:.18em;margin-top:.3rem;opacity:0;transition:opacity .5s ease .15s,transform .5s ease .15s;transform:translateY(6px)">Import Chine · Formation</div>
+    <div id="intro-stats" style="display:flex;gap:2.5rem;margin-top:2.2rem;opacity:0;transition:opacity .5s ease .3s">
+      <div style="text-align:center"><span id="istat-f" style="font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;color:#5DCAA5;display:block;line-height:1">0</span><span style="font-size:.62rem;color:#7A9490;text-transform:uppercase;letter-spacing:.12em;margin-top:4px;display:block">Fournisseurs</span></div>
+      <div style="text-align:center"><span id="istat-m" style="font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;color:#5DCAA5;display:block;line-height:1">0</span><span style="font-size:.62rem;color:#7A9490;text-transform:uppercase;letter-spacing:.12em;margin-top:4px;display:block">Membres actifs</span></div>
+      <div style="text-align:center"><span id="istat-p" style="font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;color:#5DCAA5;display:block;line-height:1">0</span><span style="font-size:.62rem;color:#7A9490;text-transform:uppercase;letter-spacing:.12em;margin-top:4px;display:block">Pays couverts</span></div>
+    </div>
+    <div id="intro-badge" style="margin-top:1.8rem;opacity:0;transition:opacity .5s ease .5s">
+      <div style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(29,158,117,0.12);border:1px solid rgba(29,158,117,0.25);border-radius:50px;padding:.45rem 1.1rem">
+        <span style="width:6px;height:6px;border-radius:50%;background:#1D9E75;display:inline-block"></span>
+        <span id="intro-pack-label" style="font-size:.75rem;font-weight:600;color:#5DCAA5;letter-spacing:.06em">Accès activé</span>
+      </div>
+    </div>
+    <div id="intro-loading" style="margin-top:1.8rem;opacity:0;transition:opacity .5s ease .6s">
+      <div style="font-size:.68rem;color:#7A9490;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.55rem">Chargement de ton espace</div>
+      <div style="width:160px;height:2px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin:0 auto">
+        <div id="intro-bar" style="height:100%;background:#1D9E75;border-radius:2px;width:0%;transition:width 1.5s cubic-bezier(.4,0,.2,1)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">SIMPOREX<span>.</span></div>
+    <div class="login-tagline">Formation Import Chine</div>
+
+    <div class="login-tabs">
+      <button class="ltab active" onclick="switchTab('starter')">Pack Starter</button>
+      <button class="ltab pro-tab" onclick="switchTab('pro')">Pack Pro</button>
+    </div>
+
+    <div id="tab-starter">
+      <label class="login-label">Ton code d'accès Starter</label>
+      <input class="login-input" type="password" id="code-starter" placeholder="Ex : SX-XXXX-XXXX" autocomplete="off">
+      <button class="login-btn" onclick="tryLogin('starter')">Accéder à mon espace →</button>
+      <div class="login-err" id="err-starter"></div>
+    </div>
+
+    <div id="tab-pro" style="display:none">
+      <label class="login-label">Ton code d'accès Pro</label>
+      <input class="login-input" type="password" id="code-pro" placeholder="Ex : SPX-XXXX-XXXX" autocomplete="off">
+      <button class="login-btn" onclick="tryLogin('pro')">Accéder à mon espace Pro →</button>
+      <div class="login-err" id="err-pro"></div>
+    </div>
+
+    <div class="login-divider">ou</div>
+    <button class="login-public-btn" onclick="enterPublic()">Découvrir Simporex gratuitement</button>
+
+    <div class="login-note">
+      Tu as acheté un pack sur Stan ? Tu as reçu ton code personnalisé par email juste après l'achat.<br>
+      <span style="color:var(--teal)">simporex.ch</span> · <span style="color:var(--gr)">@simporex_snc</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP SCREEN ══════════ -->
+<div id="app-screen">
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="logo-area">
+    <div class="logo">SIMPOREX<em>.</em></div>
+    <div class="logo-sub">Import Chine</div>
+  </div>
+  <nav>
+    <div class="nav-section">Navigation</div>
+    <a class="nav-item active" onclick="go('dashboard')" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" id="nav-suppliers" onclick="go('suppliers')" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Fournisseurs
+      <span class="nav-badge" id="nav-sup-badge">102</span>
+    </a>
+    <a class="nav-item" onclick="go('calculateur')" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+      Calculateur
+    </a>
+    <a class="nav-item" id="nav-modules" onclick="go('modules')" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Formation vidéo
+      <span id="nav-modules-lock" class="nav-lock">🔒</span>
+    </a>
+    <a class="nav-item" id="nav-guide" onclick="go('guide')" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Guide 7 jours
+      <span id="nav-guide-lock" class="nav-lock">🔒</span>
+    </a>
+    <a class="nav-item" id="nav-analyse" onclick="go('analyse')" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Analyse IA
+      <span id="nav-analyse-lock" class="nav-lock">🔒</span>
+    </a>
+    <div class="nav-section" style="margin-top:.3rem">Communauté</div>
+    <a class="nav-item" id="nav-community" onclick="go('community')" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Communauté
+      <span id="nav-community-lock" class="nav-lock">🔒</span>
+    </a>
+  </nav>
+  <div class="pack-footer">
+    <span class="pack-pill" id="pack-pill">Starter</span>
+    <div class="pack-footer-txt" id="pack-footer-txt">Passe en Pro pour débloquer tout le contenu</div>
+    <button class="logout-btn" onclick="logout()">← Déconnexion</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main>
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-sub" id="page-sub">Bienvenue dans ton espace Simporex</div>
+    </div>
+    <div class="pulse"></div>
+  </div>
+  <div class="content">
+
+    <!-- ═══ PAGE : DASHBOARD PUBLIC ═══ -->
+    <div class="page active" id="p-dashboard">
+      <!-- public demo shown inline -->
+      <div id="dash-public" style="display:none">
+        <div class="demo-intro">
+          <h1>Importe depuis la Chine<br><em>sans te faire arnaquer</em></h1>
+          <p>Calcule ta marge en direct. Accède aux 102 fournisseurs vérifiés. Lance ta première commande.</p>
+        </div>
+        <div class="demo-calc-box">
+          <div class="calc-title">Simulateur de rentabilité — gratuit</div>
+          <div class="demo-fields">
+            <div class="field"><label>Prix usine (USD)</label><input type="number" id="d-prix" value="4.00" step="0.01" oninput="demoCalc()"></div>
+            <div class="field"><label>Prix de vente (CHF)</label><input type="number" id="d-vente" value="29.90" step="0.01" oninput="demoCalc()"></div>
+            <div class="field"><label>Quantité</label><input type="number" id="d-qty" value="500" step="1" oninput="demoCalc()"></div>
+            <div class="field"><label>Plateforme (%)</label><input type="number" id="d-plat" value="5" step="0.1" oninput="demoCalc()"></div>
+          </div>
+          <div class="demo-result">
+            <div class="demo-marge-num" id="d-result-n">—</div>
+            <div class="demo-marge-label" id="d-result-l">Renseigne les données ci-dessus</div>
+          </div>
+          <div class="demo-locked-teaser">
+            <p>Ce calcul simplifié ne tient pas compte des douanes, TVA Suisse, transport ni dédouanement. <strong style="color:var(--wh)">Le vrai coût peut être 30 à 50% plus élevé.</strong></p>
+            <button class="upgrade-cta" onclick="showUpgradeModal()">Voir le calcul complet →</button>
+          </div>
+        </div>
+        <div class="demo-features-grid" style="max-width:640px;margin:1.25rem auto">
+          <div class="demo-feat">
+            <span class="demo-feat-icon">🇨🇳</span>
+            <div class="demo-feat-txt"><strong>Liste fournisseurs</strong>102 fournisseurs vérifiés avec liens Alibaba</div>
+          </div>
+          <div class="demo-feat">
+            <span class="demo-feat-icon">📊</span>
+            <div class="demo-feat-txt"><strong>Calculateur complet</strong>Douanes, TVA, transport, plateforme</div>
+          </div>
+          <div class="demo-feat locked">
+            <span class="demo-feat-icon">🎬</span>
+            <div class="demo-feat-txt"><strong>Formation 6 modules</strong>~36 min de vidéos terrain</div>
+          </div>
+          <div class="demo-feat locked">
+            <span class="demo-feat-icon">📋</span>
+            <div class="demo-feat-txt"><strong>Guide 7 jours</strong>21 actions pour ta 1ère commande</div>
+          </div>
+          <div class="demo-feat locked">
+            <span class="demo-feat-icon">✦</span>
+            <div class="demo-feat-txt"><strong>Analyse IA</strong>Viabilité de ton idée produit</div>
+          </div>
+          <div class="demo-feat locked">
+            <span class="demo-feat-icon">💬</span>
+            <div class="demo-feat-txt"><strong>Communauté Pro</strong>Conférences, Q&A, fournisseurs exclusifs</div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-bottom:2rem">
+          <button class="login-btn" style="max-width:320px;display:inline-block" onclick="logout()">J'ai déjà un code d'accès →</button>
+          <div style="font-size:.73rem;color:var(--gr);margin-top:.65rem">Starter 29€ · Pro 397€</div>
+        </div>
+      </div>
+
+      <!-- authenticated dashboard -->
+      <div id="dash-auth" style="display:none">
+        <div id="upgrade-banner-dash"></div>
+        <div class="stats-row" id="dash-stats"></div>
+        <div id="prog-section" style="display:none">
+          <div class="prog-box">
+            <div class="prog-hd"><span>Progression formation</span><span id="prog-txt">0 / 6 modules vus</span></div>
+            <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="sec-label">Accès rapide</div>
+        <div class="grid-2" id="quick-access"></div>
+        <div style="margin-top:1.5rem" id="dash-community"></div>
+      </div>
+    </div>
+
+    <!-- ═══ FOURNISSEURS ═══ -->
+    <div class="page" id="p-suppliers">
+      <div class="filter-bar" id="cat-filters"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Produit</th><th>Fournisseur</th><th>Lieu</th>
+            <th>MOQ</th><th>Prix</th><th>Brand</th><th>WA</th><th>Lien</th>
+          </tr></thead>
+          <tbody id="sup-tbody"></tbody>
+        </table>
+      </div>
+      <div class="sup-count" id="sup-count"></div>
+      <!-- lock overlay for public/starter on pro suppliers -->
+      <div id="sup-lock-banner" style="display:none;margin-top:1rem"></div>
+    </div>
+
+    <!-- ═══ CALCULATEUR ═══ -->
+    <div class="page" id="p-calculateur">
+      <div class="calc-grid">
+        <div>
+          <div class="card">
+            <div class="calc-title">A — Achat usine</div>
+            <div class="field"><label>Prix unitaire usine (USD)</label><input type="number" id="c-prix" value="4.00" step="0.01" oninput="calcMarge()"></div>
+            <div class="field"><label>Branding / personnalisation (USD)</label><input type="number" id="c-brand" value="0.50" step="0.01" oninput="calcMarge()"></div>
+            <div class="field"><label>Emballage / étiquettes (USD)</label><input type="number" id="c-pack" value="0.30" step="0.01" oninput="calcMarge()"></div>
+            <div class="field"><label>Taux de change USD → CHF</label><input type="number" id="c-fx" value="0.92" step="0.001" oninput="calcMarge()"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="calc-title">B — Logistique & taxes</div>
+            <div class="field"><label>Quantité commandée</label><input type="number" id="c-qty" value="500" step="1" oninput="calcMarge()"></div>
+            <div class="field"><label>Transport total (CHF)</label><input type="number" id="c-transport" value="400" step="1" oninput="calcMarge()"></div>
+            <div class="field"><label>Frais dédouanement (CHF)</label><input type="number" id="c-dedouane" value="250" step="1" oninput="calcMarge()"></div>
+            <div class="field"><label>Droits de douane (%)</label><input type="number" id="c-droits" value="5" step="0.1" oninput="calcMarge()"></div>
+            <div class="field"><label>TVA import (%) · Suisse = 8.1</label><input type="number" id="c-tva" value="8.1" step="0.1" oninput="calcMarge()"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="calc-title">C — Vente</div>
+            <div class="field"><label>Prix de vente HT (CHF)</label><input type="number" id="c-vente" value="29.90" step="0.01" oninput="calcMarge()"></div>
+            <div class="field"><label>Frais plateforme (%)</label><input type="number" id="c-plat" value="5" step="0.1" oninput="calcMarge()"></div>
+            <div class="field"><label>Publicité par unité (CHF)</label><input type="number" id="c-pub" value="1.50" step="0.01" oninput="calcMarge()"></div>
+          </div>
+        </div>
+        <div>
+          <div class="result-box">
+            <div class="calc-title" style="margin-bottom:.7rem">Résultats</div>
+            <div class="rline"><span class="lbl">Coût usine / unité</span><span class="val" id="r-usine">—</span></div>
+            <div class="rline"><span class="lbl">Transport / unité</span><span class="val" id="r-transport">—</span></div>
+            <div class="rline"><span class="lbl">Dédouanement / unité</span><span class="val" id="r-dedouane">—</span></div>
+            <div class="rline"><span class="lbl">Droits douane / unité</span><span class="val" id="r-droits">—</span></div>
+            <div class="rline"><span class="lbl">TVA import / unité</span><span class="val" id="r-tva">—</span></div>
+            <div class="rline"><span class="lbl">Coût total / unité</span><span class="val" id="r-total-u" style="color:var(--amb)">—</span></div>
+            <div class="rline total"><span class="lbl">🟢 Marge nette / unité</span><span class="val" id="r-marge">—</span></div>
+            <div class="rline total"><span class="lbl">Taux marge</span><span class="val" id="r-taux">—</span></div>
+            <div class="mbar"><div class="mfill" id="r-bar" style="width:0%"></div></div>
+            <div class="rline" style="margin-top:.4rem"><span class="lbl">Bénéfice total commande</span><span class="val" id="r-total" style="color:var(--teal-l)">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ FORMATION ═══ -->
+    <div class="page" id="p-modules">
+      <div id="modules-lock-wrap" class="lock-zone" style="display:none">
+        <div style="filter:blur(5px);pointer-events:none">
+          <div class="mod-list">
+            <div class="mod-row"><div class="mod-head"><span class="mod-tag">01</span><div class="mod-info"><div class="mod-title">Comprendre le marché chinois</div><div class="mod-meta">~6 min · Les bases que personne ne t'explique</div></div></div></div>
+            <div class="mod-row"><div class="mod-head"><span class="mod-tag">02</span><div class="mod-info"><div class="mod-title">Trouver et vérifier un fournisseur</div><div class="mod-meta">~6 min · Sourcing sans risque sur Alibaba</div></div></div></div>
+            <div class="mod-row"><div class="mod-head"><span class="mod-tag">03</span><div class="mod-info"><div class="mod-title">Négocier et passer commande</div><div class="mod-meta">~6 min · Prix · MOQ · Incoterms</div></div></div></div>
+            <div class="mod-row"><div class="mod-head"><span class="mod-tag">04</span><div class="mod-info"><div class="mod-title">Logistique et transport</div><div class="mod-meta">~6 min · Douanes Suisse & Europe</div></div></div></div>
+            <div class="mod-row"><div class="mod-head"><span class="mod-tag">05</span><div class="mod-info"><div class="mod-title">Branding et marque privée</div><div class="mod-meta">~6 min · Vendre sous ta propre marque</div></div></div></div>
+            <div class="mod-row"><div class="mod-head"><span class="mod-tag">06</span><div class="mod-info"><div class="mod-title">Vendre et scaler</div><div class="mod-meta">~6 min · E-commerce · Amazon FBA</div></div></div></div>
+          </div>
+        </div>
+        <div class="lock-overlay pro-lock" onclick="showUpgradeModal()">
+          <div class="lock-icon">🎬</div>
+          <div class="lock-title">Formation vidéo — Pack Pro</div>
+          <div class="lock-desc">6 modules vidéo + PDFs + slides. La méthode complète de A à Z par Chenoa.</div>
+          <button class="unlock-btn">Passer en Pro →</button>
+        </div>
+      </div>
+      <div id="modules-content" style="display:none">
+        <div class="prog-box">
+          <div class="prog-hd"><span>Progression</span><span id="mod-prog-txt">0 / 6</span></div>
+          <div class="prog-bar"><div class="prog-fill" id="mod-prog-fill" style="width:0%"></div></div>
+        </div>
+        <div class="mod-list">
+          <div class="mod-row" data-mod="1"><div class="mod-head" onclick="toggleMod(this)"><span class="mod-tag">01</span><div class="mod-info"><div class="mod-title">Comprendre le marché chinois</div><div class="mod-meta">Les bases que personne ne t'explique · ~6 min</div></div><div class="mod-arrow">▾</div></div><div class="mod-body"><div class="vid-wrap"><iframe src="https://www.youtube.com/embed/zftUnTXtqP8" allowfullscreen loading="lazy"></iframe></div><div class="res-row"><a href="#" class="res-btn res-pdf">📄 Support PDF</a><a href="#" class="res-btn res-slides">🖼 Slides PDF</a></div></div></div>
+          <div class="mod-row" data-mod="2"><div class="mod-head" onclick="toggleMod(this)"><span class="mod-tag">02</span><div class="mod-info"><div class="mod-title">Trouver et vérifier un fournisseur</div><div class="mod-meta">Sourcing sans risque sur Alibaba · ~6 min</div></div><div class="mod-arrow">▾</div></div><div class="mod-body"><div class="vid-wrap"><iframe src="https://www.youtube.com/embed/WxxiPS8w4nU" allowfullscreen loading="lazy"></iframe></div><div class="res-row"><a href="#" class="res-btn res-pdf">📄 Support PDF</a><a href="#" class="res-btn res-slides">🖼 Slides PDF</a></div></div></div>
+          <div class="mod-row" data-mod="3"><div class="mod-head" onclick="toggleMod(this)"><span class="mod-tag">03</span><div class="mod-info"><div class="mod-title">Négocier et passer commande</div><div class="mod-meta">Prix · MOQ · Échantillons · Incoterms · ~6 min</div></div><div class="mod-arrow">▾</div></div><div class="mod-body"><div class="vid-wrap"><iframe src="https://www.youtube.com/embed/bvZT6vVwmBU" allowfullscreen loading="lazy"></iframe></div><div class="res-row"><a href="#" class="res-btn res-pdf">📄 Support PDF</a><a href="#" class="res-btn res-slides">🖼 Slides PDF</a></div></div></div>
+          <div class="mod-row" data-mod="4"><div class="mod-head" onclick="toggleMod(this)"><span class="mod-tag">04</span><div class="mod-info"><div class="mod-title">Logistique et transport</div><div class="mod-meta">Avion · Bateau · Douanes Suisse & Europe · ~6 min</div></div><div class="mod-arrow">▾</div></div><div class="mod-body"><div class="vid-wrap"><iframe src="https://www.youtube.com/embed/aIUuf02rtBM" allowfullscreen loading="lazy"></iframe></div><div class="res-row"><a href="#" class="res-btn res-pdf">📄 Support PDF</a><a href="#" class="res-btn res-slides">🖼 Slides PDF</a></div></div></div>
+          <div class="mod-row" data-mod="5"><div class="mod-head" onclick="toggleMod(this)"><span class="mod-tag">05</span><div class="mod-info"><div class="mod-title">Branding et marque privée</div><div class="mod-meta">Vendre sous ta propre marque · ~6 min</div></div><div class="mod-arrow">▾</div></div><div class="mod-body"><div class="vid-wrap"><iframe src="https://www.youtube.com/embed/IjfqbIeegh4" allowfullscreen loading="lazy"></iframe></div><div class="res-row"><a href="#" class="res-btn res-pdf">📄 Support PDF</a><a href="#" class="res-btn res-slides">🖼 Slides PDF</a></div></div></div>
+          <div class="mod-row" data-mod="6"><div class="mod-head" onclick="toggleMod(this)"><span class="mod-tag">06</span><div class="mod-info"><div class="mod-title">Vendre et scaler</div><div class="mod-meta">E-commerce · Amazon FBA · Croissance · ~6 min</div></div><div class="mod-arrow">▾</div></div><div class="mod-body"><div class="vid-wrap"><iframe src="https://www.youtube.com/embed/nnnYTMz3Ijw?is=RhbTOHGfYNkC6mLP" allowfullscreen loading="lazy"></iframe></div><div class="res-row"><a href="#" class="res-btn res-pdf">📄 Support PDF</a><a href="#" class="res-btn res-slides">🖼 Slides PDF</a></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ GUIDE ═══ -->
+    <div class="page" id="p-guide">
+      <div id="guide-lock-wrap" class="lock-zone" style="display:none">
+        <div style="filter:blur(5px);pointer-events:none">
+          <div class="day-block"><div class="day-head"><span class="day-tag">JOUR 1</span><span class="day-title-txt">Trouver ton produit</span></div></div>
+          <div class="day-block"><div class="day-head"><span class="day-tag">JOUR 2</span><span class="day-title-txt">Premier contact fournisseur</span></div></div>
+          <div class="day-block"><div class="day-head"><span class="day-tag">JOUR 3</span><span class="day-title-txt">Négocier</span></div></div>
+          <div class="day-block"><div class="day-head"><span class="day-tag">JOUR 4</span><span class="day-title-txt">Valider la marge</span></div></div>
+        </div>
+        <div class="lock-overlay" onclick="showUpgradeModal()">
+          <div class="lock-icon">📋</div>
+          <div class="lock-title">Guide 7 jours — Pack Pro</div>
+          <div class="lock-desc">21 actions concrètes pour passer ta première commande depuis la Chine.</div>
+          <button class="unlock-btn">Passer en Pro →</button>
+        </div>
+      </div>
+      <div id="guide-content" style="display:none"></div>
+    </div>
+
+    <!-- ═══ ANALYSE IA ═══ -->
+    <div class="page" id="p-analyse">
+      <div id="analyse-lock-wrap" class="lock-zone" style="display:none">
+        <div style="filter:blur(5px);pointer-events:none">
+          <div class="ai-wrap"><div class="ai-desc">Décris ton idée produit, l'IA analyse la viabilité, estime les marges et identifie les fournisseurs dans la liste Simporex.</div><textarea class="ai-textarea" disabled placeholder="Ex: Je veux importer des gourdes sport 500ml..."></textarea></div>
+        </div>
+        <div class="lock-overlay" onclick="showUpgradeModal()">
+          <div class="lock-icon">✦</div>
+          <div class="lock-title">Analyse IA — Pack Pro</div>
+          <div class="lock-desc">L'IA analyse la viabilité de ton idée produit, estime la marge réelle et identifie les meilleurs fournisseurs.</div>
+          <button class="unlock-btn">Passer en Pro →</button>
+        </div>
+      </div>
+      <div id="analyse-content" style="display:none">
+        <div class="ai-wrap">
+          <div class="ai-desc">Décris ton idée produit. L'IA analyse la viabilité, estime la marge réelle et identifie les fournisseurs correspondants dans la liste Simporex.</div>
+          <textarea class="ai-textarea" id="ai-idea" placeholder="Ex: Je veux importer des gourdes en acier inoxydable 500ml pour sportifs, marché suisse, prix de vente visé 35 CHF..."></textarea>
+          <button class="ai-btn" onclick="runAI()" id="ai-btn">✦ Analyser mon idée</button>
+          <div class="ai-out" id="ai-out"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ COMMUNAUTÉ ═══ -->
+    <div class="page" id="p-community">
+      <div id="community-lock-wrap" class="lock-zone" style="display:none">
+        <div style="filter:blur(5px);pointer-events:none">
+          <div class="community-block"><span class="community-icon">💬</span><h3>Communauté Simporex Pro</h3><p>Conférences live, Q&A avec Chenoa, nouveaux fournisseurs chaque semaine, retours terrain exclusifs.</p></div>
+        </div>
+        <div class="lock-overlay" onclick="showUpgradeModal()">
+          <div class="lock-icon">💬</div>
+          <div class="lock-title">Communauté — Pack Pro</div>
+          <div class="lock-desc">Rejoins la communauté privée avec conférences live, Q&A et fournisseurs exclusifs.</div>
+          <button class="unlock-btn">Passer en Pro →</button>
+        </div>
+      </div>
+      <div id="community-content" style="display:none">
+        <div class="community-block">
+          <span class="community-icon">💬</span>
+          <h3>Communauté privée Simporex</h3>
+          <p>Un espace pour apprendre, partager et progresser ensemble. Conférences live régulières, Q&A direct avec Chenoa, nouveaux fournisseurs chaque semaine, retours terrain et discussions entre membres.</p>
+          <p style="font-size:.78rem;color:var(--gr-l);margin:.5rem auto 1.1rem;max-width:400px;line-height:1.65">Entre ton numéro de téléphone ci-dessous. On reçoit ta demande par email et on t'ajoute manuellement dans les 24h.</p>
+        <div class="community-form" id="comm-form-main">
+          <label>Ton numéro de téléphone</label>
+          <input type="tel" id="comm-tel-main" placeholder="+41 79 000 00 00" />
+          <button class="wa-btn" onclick="submitCommunity('main')">💬 Envoyer ma demande</button>
+        </div>
+        <div class="comm-success" id="comm-success-main">
+          ✓ Demande envoyée à Simporex !<br>Tu seras ajouté(e) manuellement dans les 24h.
+        </div>
+          <div class="wa-tags">
+            <span class="wa-tag">✓ Conférences live</span>
+            <span class="wa-tag">✓ Q&A Chenoa</span>
+            <span class="wa-tag">✓ Nouveaux fournisseurs</span>
+            <span class="wa-tag">✓ Canton Fair</span>
+            <span class="wa-tag">✓ Retours membres</span>
+            <span class="wa-tag">✓ Idées de niches</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /app -->
+</div><!-- /app-screen -->
+
+<!-- UPGRADE MODAL -->
+<div class="modal-bg" id="upgrade-modal">
+  <div class="modal">
+    <h3>⚡ Passe en Pack Pro</h3>
+    <p>Débloque la formation complète, le guide 7 jours, l'analyse IA et la communauté privée avec conférences live.</p>
+    <a href="https://simporex.ch" class="upgrade-cta" style="display:block">Voir le Pack Pro sur simporex.ch</a>
+    <button class="modal-close" onclick="closeModal()">Pas maintenant</button>
+  </div>
+</div>
+
+<script>
+// ══════ DONNÉES ══════
+const SUPPLIERS = [
+  {
+    "cat": "Sport",
+    "produit": "Pilates",
+    "nom": "Hebei Wavar Technology Co., Ltd.",
+    "lieu": "Hebei",
+    "moq": 1,
+    "prix": "$550.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://wavar.en.alibaba.com/?spm=a2700.9114905.0.0.27fa710dan1FxE"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Fitness",
+    "nom": "Hebei Wavar Technology Co., Ltd.",
+    "lieu": "Hebeu",
+    "moq": 1,
+    "prix": "$550.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://wavar.en.alibaba.com/?spm=a2700.9114905.0.0.27fa710dan1FxE"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Ballon",
+    "nom": "Hangzhou Remotioner Technology Co., Ltd.",
+    "lieu": "zhejiang",
+    "moq": 50,
+    "prix": "$4.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://outdoortech.en.alibaba.com/productgrouplist-905205928/Sport_en_plein_air.html?spm=a2700.shop_index.88.41.61a8327dKxTiD4"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Natation",
+    "nom": "Shenzhen Waspo Industry & Trade Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613162832951",
+    "url": "https://waspocn.en.alibaba.com/?xp=r1Q0IObIchmWeLV6HK5Lr_mEDbSZjwwPtkRzBSuQwSOfHmUkR3hisEEwsbPhWSAPxoo6dIc2l-_NPURJLLtVaKCIF0i7sguyt9uuTMkQzRYsMbeanHAIqwcTEART57S-&cps_sk=q2icqejc&bm=cps&src=saf"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Pêche",
+    "nom": "Suning County Xinjiangfeng Trading Co., Ltd.",
+    "lieu": "Hebei",
+    "moq": 0,
+    "prix": "$5.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://hebeixjf.en.alibaba.com/?xp=nBIwXg98_JxX_N8pWHWTDECVCWkUYR1h855K7ZnEUh9-mRZURAAnUOKsZ2PSEWPZ0DFvOSGkhDC887gULXtzJelFgZQuBN5CpnxRLQpU8FAsMbeanHAIqwcTEART57S-&cps_sk=if73hspr&bm=cps&src=saf"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Camping",
+    "nom": "Beijing Yatuzhuofan Technology Development Co., Ltd.",
+    "lieu": "Beijing",
+    "moq": 1,
+    "prix": "$250.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://yatuzhuofan.en.alibaba.com/?xp=4K1lLUfaWT8B8Ozb0eg5i-KOo5DUXodYUHit__Z4bXVzbCOtBRrMqEbMsIlAXp74HVI3ObEBX_M5yXzLIslpl-C1Wh7dYHW3Yd9WU-5uZaMsMbeanHAIqwcTEART57S-&cps_sk=6vv9ed6f&bm=cps&src=saf"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Golf",
+    "nom": "Dongguan Grand Dragon Sports Co., Ltd",
+    "lieu": "Dongguan",
+    "moq": 2,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8618902602799",
+    "url": "https://granddragongolf.en.alibaba.com/company_profile.html?spm=a2700.aimode_thread&requestId=AIMODE_Web_133395829353_1774521728320&request_id=AIMODE_Web_133395829353_1774521728320&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Maillot perso(foot,basket…)",
+    "nom": "Glory Ground Apparel (shenzhen) Co., Ltd.",
+    "lieu": "Shenzhen",
+    "moq": 2,
+    "prix": "$6.00",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8618870719770",
+    "url": "https://gloryground.en.alibaba.com/company_profile.html?spm=a2700.aimode_thread&requestId=AIMODE_Web_133395829353_1774521728320&request_id=AIMODE_Web_133395829353_1774521728320&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Maillot de hockey",
+    "nom": "Glory Ground Apparel (shenzhen) Co., Ltd.",
+    "lieu": "Shenzhen",
+    "moq": 2,
+    "prix": "$16.60",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8618870719770",
+    "url": "https://gloryground.en.alibaba.com/company_profile.html?spm=a2700.aimode_thread&requestId=AIMODE_Web_133395829353_1774521728320&request_id=AIMODE_Web_133395829353_1774521728320&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Ecran fitness",
+    "nom": "Beijing Mitao Zhilian Technology Co., Ltd.",
+    "lieu": "Beijing",
+    "moq": 25,
+    "prix": "$4000.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://xburn.en.alibaba.com/?spm=a2700.9114905.0.0.7204710du9nTaS"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Karting",
+    "nom": "Zhengzhou Cheery Amusement Equipment Co., Ltd.",
+    "lieu": "Henan",
+    "moq": 2,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://zzcheery.en.alibaba.com/productgrouplist-807849120/Go_Kart.html?spm=a2700.shop_index.88.59.6b76f08fXXms6u"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Jeux de société",
+    "nom": "Jiangsu Hicreate Entertainment Co., Ltd.",
+    "lieu": "Jiangsu",
+    "moq": 500,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8615222796505",
+    "url": "Jiangsu Hicreate Entertainment Co., Ltd."
+  },
+  {
+    "cat": "Sport",
+    "produit": "Vélos",
+    "nom": "Shenzhen Huatuomingtong Technology Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 5,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8618362278602",
+    "url": "https://huatuomingtong.en.alibaba.com/?xp=NPPuHhPAZNrOGSuRwHYqPP8KPrEwjR1nH_04BuriWOhFOWCBnEwmRl8czb5TgyyxP7WgONjEaMaRopYFal19em8fEiHCl2nZorUUPnDA23UsMbeanHAIqwcTEART57S-&cps_sk=oi2lvmre&bm=cps&src=saf"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Camping",
+    "nom": "Changzhou Ruizhan Travel Product Co., Ltd.",
+    "lieu": "Jiangsu",
+    "moq": 100,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://czruizhan.en.alibaba.com/?xp=Tu3hq-vGScLxkUCbzYt1K3NvRylq-_e-BAUOovxSdLkurvSS180huKt9M38Erp18C3S87ONQ-XfQhPuweS5M6Jxu2svLdvWutBhdDR8CRHUsMbeanHAIqwcTEART57S-&cps_sk=0ki368cp&bm=cps&src=saf"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Ballons foot",
+    "nom": "Yiwu Buyball Sports Goods Co., Ltd.",
+    "lieu": "Zhejiang",
+    "moq": 200,
+    "prix": "$1.35",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://dosportsball.en.alibaba.com/productgrouplist-805295194/Ballon_de_football_et_football.html?spm=a2700.shop_index.88.30.306c35fbACo9kP"
+  },
+  {
+    "cat": "Sport",
+    "produit": "Ballons volleyball",
+    "nom": "Ningbo Junye Stationery & Sports Articles Co., Ltd.",
+    "lieu": "Zhejiang",
+    "moq": 500,
+    "prix": "$2.90",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://nbjunye.en.alibaba.com/productgrouplist-913637161/Volleyball.html?spm=a2700.shop_index.88.47.7b521dfa4sUL4F"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Vetement sport Femme",
+    "nom": "OEM (Dongguan) Apparel Co., Ltd.",
+    "lieu": "Dongguan",
+    "moq": 2,
+    "prix": "$10.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://oemapparel.en.alibaba.com/?spm=a2700.9114905.0.0.773b710dyrIKp8"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Maillot de bain",
+    "nom": "Guangdong Mly Garment Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 50,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://gzmly.en.alibaba.com/productlist.html?spm=a2700.shop_index.88.12.4c7459b7YiNk6o"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Maillot de bain",
+    "nom": "Shenzhen becarin Apparel Co., Ltd",
+    "lieu": "Shenzhen",
+    "moq": 50,
+    "prix": "$10.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://becarin.en.alibaba.com/?spm=a2700.9114905.0.0.27fa710dan1FxE"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Casual",
+    "nom": "Dongguan City Olive Fashion Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 50,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8618122880715",
+    "url": "https://olivefashion.en.alibaba.com/?xp=cpxX_d0R5ITArzFCQgbOoEPK1QNzya0iPsEJ0upGircgIVks30aNH4e9LMvm1as5kmn5XOb4vm8rIc9SDL9HdpNvzBES5wKrhuFC4yhdvPEsMbeanHAIqwcTEART57S-&cps_sk=g7np543a&bm=cps&src=saf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Vestes Hommes",
+    "nom": "Guangzhou Ouerman Garment Co., Ltd.",
+    "lieu": "Guangzhou",
+    "moq": 2,
+    "prix": "$12.00",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8617324525070",
+    "url": "https://gzoulman.en.alibaba.com/productgrouplist-958003233/Men_Coat.html?spm=a2700.shop_index.88.19.c4dd460eP9GSGO"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Costumes et chemises",
+    "nom": "Shandong Aoshi Garments Co., Ltd.",
+    "lieu": "shandong",
+    "moq": 2,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8605383303376",
+    "url": "https://sdaoshi.en.alibaba.com/?xp=kcEm7sV75PPJOuFFMPHx3a4pL4xs75vIoN55XpD1v-r20ugFv2ely6nl_FUm0Igw8zl8l7HjavTB-25rPusAaM-4c3eJlitUFnlemNvZK4csMbeanHAIqwcTEART57S-&cps_sk=itg7jtad&bm=cps&src=saf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Sportweear",
+    "nom": "Shandong Saier Garment Technology Co., Ltd.",
+    "lieu": "Shandong",
+    "moq": 50,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://saierfuzhuang.en.alibaba.com/?xp=z3C-btQI26-CagC5GOgDOLRw9r9QT05sxwbNAlIgiolUDy8GHaij24N3QADMCNam7hGUmYg5CiaYB2EWXnd8ifxPEMQ7p48LvxqKOWel4n8sMbeanHAIqwcTEART57S-&cps_sk=ue8j8cld&bm=cps&src=saf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Sous-vetements Femme",
+    "nom": "Dongguan Uwork Industry Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 250,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613538584643",
+    "url": "https://dguwork.en.alibaba.com/?xp=cLrgYDy3OxwRV1q-SLzDcYM08YY-X56ATl2EOudeTZI_IIUEMjFoaaq8IGx1avwXw1XMmmKS9yQ4NsvUMKgdOuKmw2cKRpRU8vBG5jIaVF4sMbeanHAIqwcTEART57S-&cps_sk=cfc5dccd&bm=cps&src=saf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Sous-vetements Homme",
+    "nom": "Dongguan Uwork Industry Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 250,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613538584643",
+    "url": "https://dguwork.en.alibaba.com/?xp=cLrgYDy3OxwRV1q-SLzDcYM08YY-X56ATl2EOudeTZI_IIUEMjFoaaq8IGx1avwXw1XMmmKS9yQ4NsvUMKgdOuKmw2cKRpRU8vBG5jIaVF4sMbeanHAIqwcTEART57S-&cps_sk=cfc5dccd&bm=cps&src=saf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Chaussettes",
+    "nom": "Quanzhou One More Degree Supply Chain Co., Ltd.",
+    "lieu": "guangzhou",
+    "moq": 200,
+    "prix": "$1.29",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://www.alibaba.com/product-detail/Low-Moq-Custom-Logo-High-Quality_1601204551686.html?spm=a2700.shop_index.89.3.690a49c7tHNSGy"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Chaussures",
+    "nom": "Weifang Weierdun Shoes Co., Ltd.",
+    "lieu": "shandong",
+    "moq": 1,
+    "prix": "$15.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://weierdunshoes.en.alibaba.com/?xp=i31L91KVmhnR7pI5bsq8z-GGIOtmuXXx6az1tu7_YDOITDdF4QgLK9u-DbKk5GUdbsHaCsqOUyEd2muoUaB_ZX9FOUCAXyZOC-ktkiLWvwwsMbeanHAIqwcTEART57S-&cps_sk=hranlp53&bm=cps&src=saf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "EPI",
+    "nom": "Zhejiang Lanbei Industry&Trade Co., Ltd.",
+    "lieu": "Zhejiang",
+    "moq": 200,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://cnlanbei.en.alibaba.com/company_profile.html?request_id=AIMODE_Web_133395829353_1774518547152&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b&spm=a2700.aimode_thread"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Sous-vetement Femme",
+    "nom": "Hangzhou Hago Enterprise Development Co., Ltd",
+    "lieu": "Hangzhou",
+    "moq": 3,
+    "prix": "$1.80",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "Hangzhou Hago Enterprise Development Co., Ltd"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Sous-vetement Femme",
+    "nom": "Foshan Qianbaimei Lingerie Co.,ltd.",
+    "lieu": "Foshan",
+    "moq": 10,
+    "prix": "$5.00",
+    "branding": false,
+    "wa": true,
+    "wa_num": "8613652922468",
+    "url": "https://girlace.en.alibaba.com/company_profile.html?request_id=AIMODE_Web_133395829353_1774519605939&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b&spm=a2700.aimode_thread"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Mode Femme",
+    "nom": "Dongguan Xuanzhige Apparel Co., Ltd.",
+    "lieu": "Foshan",
+    "moq": 1,
+    "prix": "$15.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://xuanzhige.en.alibaba.com/productgrouplist-914793916/FEMMES.html?spm=a2700.shop_index.88.20.479a19e6csN4sf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Mode enfant",
+    "nom": "Guangzhou Gaoteng Garment Co., Ltd.",
+    "lieu": "Foshan",
+    "moq": 100,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8617306657131",
+    "url": "https://misswinnie.en.alibaba.com/?xp=-iQJw8rYefiCzWUXXJgJTjL0hhf1syCSzQcdk1xcKdpBDuNO5794bD3uyFYqo_TmPVXhpg1lsI1zRMJ5c0Z6aflKZUNs2uIfmhneuBAuQ9EsMbeanHAIqwcTEART57S-&cps_sk=0h1lgudq&bm=cps&src=saf"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Dentelle",
+    "nom": "Xiyuanqian (shantou) Cross-Border E-Commerce Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 20,
+    "prix": "$3.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://xyq520.en.alibaba.com/productgrouplist-953405233/Women_s_underwear_shaping_underwear.html?spm=a2700.shop_cp.88.15.115c2c37bZsHcR"
+  },
+  {
+    "cat": "Vêtements",
+    "produit": "Streetwear",
+    "nom": "Gaomi Jia He Yuan Garments Co., Ltd.",
+    "lieu": "Shandong",
+    "moq": 20,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://jiaheyuan.en.alibaba.com/?xp=vb1ICCHtVthzis9knT4nBljHgK5alTg0TMb7GurhrRiulxlwZ0-_7OpnBJN5NU5N-PWx_EO1ZpnCq1IKiHFCrEjERFrVa9IDGPYrRgwl9X0sMbeanHAIqwcTEART57S-&cps_sk=fk8o53hp&bm=cps&src=saf"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Gants travail",
+    "nom": "Lianyungang Sonice Safety Protection Technology Co., Ltd.",
+    "lieu": "Jiangu",
+    "moq": 120,
+    "prix": "$0.80",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613905126561",
+    "url": "https://lygsonice.en.alibaba.com/company_profile.html?request_id=AIMODE_Web_133395829353_1774518251979&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b&spm=a2700.aimode_thread"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Echarpes, foulards",
+    "nom": "Jurong Boyue Apparel Co., Ltd.",
+    "lieu": "Zhenjiang",
+    "moq": 100,
+    "prix": "$0.90",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8618651297878",
+    "url": "https://boyueapparel.en.alibaba.com/?xp=OdhSZblKK164ZmZrp4Swo2dC2ODPAdREJoihAHdgb2cCJb6JH89e-1sofLvpNhIh7_X32oV4UUOpE4TD8veUvgZKXYvua8RltVy6SJD0aAQsMbeanHAIqwcTEART57S-&cps_sk=omtiprtq&bm=cps&src=saf"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Sac à dos",
+    "nom": "Guangzhou Kingsons Bags Technology Co., Ltd.",
+    "lieu": "Guangzhou",
+    "moq": 500,
+    "prix": "$10.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://kingsons.en.alibaba.com/?xp=7eNUr4NCtPauJZS-sndISBLiNzascRzWp_4xl_xm8ZBAD5D4ogfMpgaFhqR-lTuBGTn-9qG3DHqy4t1I3_kC0B_5Jp40i5OeDbXUx9ocuB4sMbeanHAIqwcTEART57S-&cps_sk=sln8gb7f&bm=cps&src=saf"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Lunettes",
+    "nom": "Yiwu Conchen Glasses Co., Ltd.",
+    "lieu": "Zhejiang",
+    "moq": 50,
+    "prix": "$1.50",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://cconchenglasses.en.alibaba.com/?xp=tZtw1y2YXj1vIL3D7thke1Dl7pRmaOU7Vj8AyNGC-UJKVpn9OngC_tJPReo7lLGTHssjBa8yx05159ISQCj7F_DQsA6F2ayhaaE6ikt7isgsMbeanHAIqwcTEART57S-&cps_sk=7iochi34&bm=cps&src=saf"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Casquettes",
+    "nom": "Hanway Garments And Accessories Ltd.",
+    "lieu": "Guangdong",
+    "moq": 50,
+    "prix": "$3.00",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8615170583579",
+    "url": "https://hanwaycap.en.alibaba.com/?xp=DhheGWhIMzvVRe2y8IuF__WX9f5lbvD9In71BMZxLzl5hEueUl6q3YLC57Wy597whTNOzP-KlUfzmdh94zAdQfDeJDtsXfdwuhox-jijxiksMbeanHAIqwcTEART57S-&cps_sk=j1p2teja&bm=cps&src=saf"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Ceintures",
+    "nom": "Wenzhou Yuanqiao Leather Goods Co., Ltd.",
+    "lieu": "Wenzhou",
+    "moq": 100,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613646561117",
+    "url": "https://longbridge.en.alibaba.com/?xp=6AC7SbfgGDIgLnRju3qBdCynf4oHcLONTKqYjf-XA-Esnfgsdm3BEbx2v94ebHeg2R04_l6nuZa91fn54a28BGA6RWmY7nZbxQZpwhMpVJ0sMbeanHAIqwcTEART57S-&cps_sk=d8nk8na9&bm=cps&src=saf"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Portes-monnaies",
+    "nom": "Wenzhou Yuanqiao Leather Goods Co., Ltd.",
+    "lieu": "Wenzhou",
+    "moq": 500,
+    "prix": "$0.80",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613646561117",
+    "url": "https://longbridge.en.alibaba.com/?xp=6AC7SbfgGDIgLnRju3qBdCynf4oHcLONTKqYjf-XA-Esnfgsdm3BEbx2v94ebHeg2R04_l6nuZa91fn54a28BGA6RWmY7nZbxQZpwhMpVJ0sMbeanHAIqwcTEART57S-&cps_sk=d8nk8na9&bm=cps&src=saf"
+  },
+  {
+    "cat": "Accessoires",
+    "produit": "Sac àmain",
+    "nom": "Guangzhou Dayi Leather Industry Limited",
+    "lieu": "Guangzhou",
+    "moq": 100,
+    "prix": "$14.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://sacdepinko.en.alibaba.com/?xp=dd-ClGp1XC9IuIscXZguWypJ1MhXKA_JVReWPltBzbBXHkI5WDA4aT63DFF-jZhS6PG7O6O8h_2rVP937HGwiFyW2eCyTL5QGdkCXXwj-BUsMbeanHAIqwcTEART57S-&cps_sk=qvslbrg5&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Ethylotest mural",
+    "nom": "Henan Weiguo Intelligent Technology Co., Ltd",
+    "lieu": "Henan",
+    "moq": 10,
+    "prix": "$220.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://wgsensor.en.alibaba.com/"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Diffuseur parfum",
+    "nom": "Baomifa Intelligent Technology Co., Ltd.",
+    "lieu": "Guangzhou",
+    "moq": 1,
+    "prix": "$1099.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://bmfxxx.en.alibaba.com/"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Poignet de porte, cadenas…",
+    "nom": "Wenzhou Betterbyday Hardware Co., Limited",
+    "lieu": "Zhejiang",
+    "moq": 1,
+    "prix": "$8.30",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://padlob.en.alibaba.com/"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Téléphone seconde main",
+    "nom": "Guangzhou YaoTongDa Electronics Trading Co., Ltd.",
+    "lieu": "Guangzhou",
+    "moq": 1,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://itawesomephones.en.alibaba.com/"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Caméra",
+    "nom": "Hangzhou Soar Security Technology Co., Ltd.",
+    "lieu": "Hangzhou",
+    "moq": 1,
+    "prix": "$500.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://soarsecurity.en.alibaba.com/?spm=a2700.9114905.0.0.27fa710dan1FxE"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Hélicoptere télécommandé",
+    "nom": "Guangdong Syma Model Aircraft Industrial Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 1,
+    "prix": "$29.99",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://www.alibaba.com/product-detail/H%C3%A9licopt%C3%A8re-T%C3%A9l%C3%A9command%C3%A9-SYMA-S107H-Avions-H%C3%A9licopt%C3%A8res_1600894255052.html?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Aspirateur",
+    "nom": "Ningbo Jiuchang Electrical Equipment Co., Ltd",
+    "lieu": "Jiuchang",
+    "moq": 500,
+    "prix": "$28.11",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://www.alibaba.com/product-detail/Bonne-vente-Aspirateur-%C3%A0-sec-2L_1601560018562.html?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Air fryer",
+    "nom": "Ningbo Eytronic Electric Appliances Co., Ltd.",
+    "lieu": "Ningbo",
+    "moq": 500,
+    "prix": "$24.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://eytronic.en.alibaba.com/?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Tondeuse barber",
+    "nom": "WENZHOU ALDOECHOICE INDUSTRIAL CO., LTD",
+    "lieu": "Wenzhou",
+    "moq": 5,
+    "prix": "$19.50",
+    "branding": true,
+    "wa": true,
+    "wa_num": "17681780079",
+    "url": "https://eternity-choice.en.alibaba.com/fr_FR/index.html?spm=a2700.details.0.0.1b392a4aO41fL5&from=detail&productId=1601367110591"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Nettoyeur de piscine",
+    "nom": "YUNDA H&H TECH (Tianjin) CO., LTD.",
+    "lieu": "Tianjin",
+    "moq": 5,
+    "prix": "$180.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://yundafilters.en.alibaba.com/fr_FR/index.html?spm=a2700.details.0.0.7ad026b5Ait7I0&from=detail&productId=1601623249603"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Thermomix",
+    "nom": "Guangdong Top Chef Smart Home Technology Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 500,
+    "prix": "$128.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://topchefmixer.en.alibaba.com/?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Lisseur cheveux",
+    "nom": "Shenzhen Mesky Technology Co., Ltd.",
+    "lieu": "Shenzhen",
+    "moq": 50,
+    "prix": "$10.50",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://mesky.en.alibaba.com/?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Ecran sur roulette",
+    "nom": "Texian Electronic Technology (guangdong) Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 1,
+    "prix": "$369.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://texiandz.en.alibaba.com/?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Ecran pour salle de classe",
+    "nom": "Texian Electronic Technology (guangdong) Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 1,
+    "prix": "$500.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://texiandz.en.alibaba.com/productgrouplist-959832494/Interactive_Whiteboard_Teaching_Meetings.html?spm=a2700.shop_index.88.18.12781c0dcA9sbl"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Montre connectée",
+    "nom": "ShenzhenTwinkler Technology Co., Ltd.",
+    "lieu": "Shenzhen",
+    "moq": 10,
+    "prix": "$16.00",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8615217762716",
+    "url": "https://twinkler.en.alibaba.com/?xp=q3s33o9a9pSiD96K44-XpKSavKNF0hQAiMEW_qCbeppEeNQjuzC0x1AW7RxC3wwRFb2lwB2QQvjZZumfb6R4i_V5_-mvOJqRXesmFiP1qQAsMbeanHAIqwcTEART57S-&cps_sk=opel4c4n&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Casque",
+    "nom": "Shenzhen Remax Technology Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 10,
+    "prix": "$5.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://remaxworld.en.alibaba.com/?xp=EjHFjkL5tf_nwdN3YEpdC6MdvIxV_iinWQkWOj8_S2pVatF1FU8BU7azfnsHCX9QaTRiyFBU4BcdbxicwbPVbsmHw18wrwp9UmCIuWxmsoQsMbeanHAIqwcTEART57S-&cps_sk=0pjjks5l&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Téléviseur",
+    "nom": "Guangzhou Panyu Zhongtuo Electronics Factory",
+    "lieu": "Guangzhou",
+    "moq": 2,
+    "prix": "$56.00",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8615918770116",
+    "url": "https://dscledtv.en.alibaba.com/?xp=wXOLonN-3EujmAcb8kjt4JUXYpytP0k9LzjuVLrqIoPBuPAtp6Vpu7bk6Eb7p7OKfiSIN46Kbnflwr6NPo172_7zA5YOLm2Op-T01jM58AcsMbeanHAIqwcTEART57S-&cps_sk=5bbqd9bg&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Smartphone et accessoire",
+    "nom": "Guangdong Aijiemo Electronic Industry Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 100,
+    "prix": "$40.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://agmfactory.en.alibaba.com/productlist.html?spm=a2700.shop_index.88.12.10bc4b23Fqx1T3"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Jeux vidéos",
+    "nom": "Shantou Wiisun Electronic Co., Ltd.",
+    "lieu": "Shantou",
+    "moq": 1,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613411919144",
+    "url": "https://gamegaga.en.alibaba.com/?xp=ANk9jd9EkvRbceDPn8fkp6yWAc-UBU_P8CkSjBCjnqrKoN4-1og8J_EaHBujcRfAQPRnMhu-fMbC7uhfQBb6SzK0xqFhn2TdG7WfH3wnA7wsMbeanHAIqwcTEART57S-&cps_sk=9ub667p7&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Jeux vidéos",
+    "nom": "Quanzhou Tucson Technology Co., Ltd.",
+    "lieu": "Fujian",
+    "moq": 50,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://tucsontimes.en.alibaba.com/?xp=Z4qJCJ04jk4UTbAxE0sgJoDTJn8TMdhut657ig4wmkAx3A7pAZHuc1mWYtMtILyvUFj0ygp9A-zPCPIN2CsTxNJdefko4iIxAgdSTJ4_4x4sMbeanHAIqwcTEART57S-&cps_sk=cscj2hvh&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Imprimantes",
+    "nom": "SinoColor Printing Equipment (Shanghai) Co., Ltd.",
+    "lieu": "Shanghai",
+    "moq": 1,
+    "prix": "Varie",
+    "branding": false,
+    "wa": true,
+    "wa_num": "8618917138527",
+    "url": "https://sinocolor.en.alibaba.com/?xp=u67vyWhHLmUvMXbLmuKdXGdiR293sHWJSUL6ZQ6o7Wj0CUHrs5BEPPJaSnH2IBEY_fTXVmv8ODTXQEBkemcwuQUW5H_xwL55pfzRRf3njhYsMbeanHAIqwcTEART57S-&cps_sk=sll814lc&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Imprimantes",
+    "nom": "Rongta Technology ( Xiamen) Group Co., Ltd.",
+    "lieu": "Fujian",
+    "moq": 1,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "Rongta Technology ( Xiamen) Group Co., Ltd."
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Claviers",
+    "nom": "Dongguan Couso Technology Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 500,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://cousotech.en.alibaba.com/?xp=utQv7HA6MuGqUtCOwwVqI35NTS-ggfJVxWO5WJJ5LaW36Pu2AX7mPcdBkhC3IXflvyCHctrLid3Z3hzgmM3XFQbfx9b9ZjeCsFkouzbaoCcsMbeanHAIqwcTEART57S-&cps_sk=4mkol84c&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Souris",
+    "nom": "Dongguan Couso Technology Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 500,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://cousotech.en.alibaba.com/?xp=utQv7HA6MuGqUtCOwwVqI35NTS-ggfJVxWO5WJJ5LaW36Pu2AX7mPcdBkhC3IXflvyCHctrLid3Z3hzgmM3XFQbfx9b9ZjeCsFkouzbaoCcsMbeanHAIqwcTEART57S-&cps_sk=4mkol84c&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Stylos tactille",
+    "nom": "Shenzhen Ruidian Technology Co., Ltd.",
+    "lieu": "Shenzhen",
+    "moq": 20,
+    "prix": "$8.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://wisoneng.en.alibaba.com/?xp=Xe2exgkGJsJwLgQZgn4J-ecyS3meiJNcWqFqwdqJV4nkJOEiHxS2Tn3tELagzX79RDP9zFipUjDYdl0z0pxFAIV7PlFwxmhCoYrTWJngEoUsMbeanHAIqwcTEART57S-&cps_sk=b3osm55l&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Accessoires photo",
+    "nom": "Zhongshan Tianmei Photo Equipment Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 50,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://tianmei-ringlight.en.alibaba.com/?xp=aDZdyb_NGtj48PpS4sLExL1RxZc3ya4Ejcflm_SO8AgVGI45ywyd_1PT2DccnGbBQbt69P2XtjWRFXUOrhwXGMuOOrX6633KywPiAsC0idAsMbeanHAIqwcTEART57S-&cps_sk=h38ovlld&bm=cps&src=saf"
+  },
+  {
+    "cat": "Electronique",
+    "produit": "Ecrans",
+    "nom": "Guangdong Waigaa Electronics Co., Ltd.",
+    "lieu": "Guangdong",
+    "moq": 10,
+    "prix": "Varie",
+    "branding": false,
+    "wa": true,
+    "wa_num": "8615989191219",
+    "url": "https://waigaa.en.alibaba.com/?xp=LQpaIyURj6nt6-foRDajsEEHNHSdbCfOn1aLS77j72KBJvjJalWJiS2vOs8Rpn9SQyySTCUlZ57OYHcSmGFWKrd24VM52-lwQH4-MdV9DKgsMbeanHAIqwcTEART57S-&cps_sk=vbuj2bu5&bm=cps&src=saf"
+  },
+  {
+    "cat": "Montre",
+    "produit": "Boite (montre,parfum,stylo…)",
+    "nom": "Shenzhen Xintu Printing Co., Ltd.",
+    "lieu": "Shenzhen",
+    "moq": 1,
+    "prix": "$15.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://novpic.en.alibaba.com/"
+  },
+  {
+    "cat": "Montre",
+    "produit": "Montre",
+    "nom": "Shenzhen Foksy Industry Co., Ltd.",
+    "lieu": "Shenzhen",
+    "moq": 50,
+    "prix": "$22.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://cnwatch.en.alibaba.com/?spm=a2700.9114905.0.0.27fa710dan1FxE"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Carrelage",
+    "nom": "Foshan Sdudia Building Materials Co., Ltd",
+    "lieu": "Foshan",
+    "moq": 0,
+    "prix": "$11.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://fatongceramics.en.alibaba.com/"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Lit armoire",
+    "nom": "Foshan Youpai Home Technology Co., Ltd.",
+    "lieu": "Foshan",
+    "moq": 5,
+    "prix": "$85.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://murphybed.en.alibaba.com/?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Mobilier extérieur",
+    "nom": "Chandar outdoor Furniture",
+    "lieu": "Guangzhou",
+    "moq": 100,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "86 20 85592902",
+    "url": "http://www.chandarfurniture.com/"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Canapés",
+    "nom": "Ganzhou Newsen Household Co., Ltd.",
+    "lieu": "Jiangxi",
+    "moq": 2,
+    "prix": "Varie",
+    "branding": false,
+    "wa": true,
+    "wa_num": "8613097161397",
+    "url": "https://newson.en.alibaba.com/?xp=3S5nAS2KgXWcL4-tCkY8qQtZ6oyZQLHiwZehbnhaHjd1VMbAyLTmgP8JQBYKuGS3x3OQgSOaqHw5bRmqq6uko1__SuBkN0Bbuajf2AIPU5EsMbeanHAIqwcTEART57S-&cps_sk=3cspcs1h&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Lit",
+    "nom": "Kainice (xiamen) Smart Furniture Co., Ltd.",
+    "lieu": "Fujian",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": false,
+    "wa": true,
+    "wa_num": "8618150395996",
+    "url": "https://kainice.en.alibaba.com/?xp=4Xe8rwEsEX4JPuckbM9cKAc9KB_mGNQ03g3wg4guVAatbVpK7EHMuhaWf-N1ws8paTyiFl8vsTvSYQVTSyCoFL5MAZZ9clt8i3rRwcXn89UsMbeanHAIqwcTEART57S-&cps_sk=soj8t2ss&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Armoire",
+    "nom": "Kainice (xiamen) Smart Furniture Co., Ltd.",
+    "lieu": "Fujian",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": false,
+    "wa": true,
+    "wa_num": "8618150395996",
+    "url": "https://kainice.en.alibaba.com/?xp=4Xe8rwEsEX4JPuckbM9cKAc9KB_mGNQ03g3wg4guVAatbVpK7EHMuhaWf-N1ws8paTyiFl8vsTvSYQVTSyCoFL5MAZZ9clt8i3rRwcXn89UsMbeanHAIqwcTEART57S-&cps_sk=soj8t2ss&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Chaise, table",
+    "nom": "Hengshui Jiaxuan Qianxing Trading Co., Ltd.",
+    "lieu": "Hebei",
+    "moq": 100,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://hsjiaxuan.en.alibaba.com/?xp=6jEB-I6DGXyCacTuazc4-2dBR0L2hj08S2zfQi6NFWizLQRxv0CpaB0KhSuGfKKZ3K4GzIhc2-0BXhFqo1C6LEzyWXArLdp_qiGeP98ErKwsMbeanHAIqwcTEART57S-&cps_sk=egsjtgm8&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Tiny house",
+    "nom": "Henan Jinming Metal Material Co., Ltd.",
+    "lieu": "Zhengzhou",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://hnjmjscl.en.alibaba.com/?xp=7vNnOlZSrxb-AJ7--w_qCplvFcfxDUJJrGcIiCi_rqvAiH_XRdboNSmxJEE3o6V1-0xRHdfSXGI7CzR3544VWDslsK7C4PzWpiLhcs7ItKcsMbeanHAIqwcTEART57S-&cps_sk=72674p40&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Meubles salle de bain",
+    "nom": "Fujian Fondlive Houseware Co., Ltd.",
+    "lieu": "Fujian",
+    "moq": 200,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://fondlive.en.alibaba.com/?xp=tHYN6gIvhCYJYxuDdXoFX28r2lGjnw88Q76rBE5mrJT01wSWgqmS22r0_Qzwdhjf10fOhZKbjt0KeA1oqM8LnRIuoY7sEoxU3YtSczrBOgYsMbeanHAIqwcTEART57S-&cps_sk=69p3osob&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Meubles salle de bain",
+    "nom": "Changge Shitao Bathroom Co., Ltd.",
+    "lieu": "Henan",
+    "moq": 100,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://shitaobathroom.en.alibaba.com/?xp=gDGzc2rc822G0-htQHtpHMp0x_Zy228l6h3FJFWPsmT1cu5ox0vsyBLO2Yog6xOjRN8RPWXNuD8xm353GNkJaQCEqwsepUdP9U0JCZ-5qz4sMbeanHAIqwcTEART57S-&cps_sk=ava34qjq&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Meubles de cuisine",
+    "nom": "Allure Cabinetry (Foshan) Co.,Ltd",
+    "lieu": "Foshan",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://allurecabinetry.en.alibaba.com/?xp=zK9b9rSPwNBeXUB8oGLi_02AQAt-_OlJP4Y8UA3CVwNeR9fwR72iBp3zmZXBsSHV597ZkJ8nqqJKK8hNuK17oah38zVc9mvysyAD-ngVYFQsMbeanHAIqwcTEART57S-&cps_sk=2p5ge441&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Meubles de cuisine",
+    "nom": "Yaman Cabinetry Foshan Co., Ltd.",
+    "lieu": "Foshan",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": false,
+    "wa": true,
+    "wa_num": "8613392795552",
+    "url": "https://yamancn.en.alibaba.com/?xp=HIvjZm4tgxaY392ggebN-2yUE4OJ3Y-fLRZUVo_0YV56MQAohhtrjdg_5sAkFUKRpUPqdeXznLkb6w_ZFxIaMHYRK-3QS5-ZI6nRf0bN5K4sMbeanHAIqwcTEART57S-&cps_sk=abvpatj7&bm=cps&src=saf"
+  },
+  {
+    "cat": "Mobilier",
+    "produit": "Tables et chaises",
+    "nom": "FUJIAN JIANSHENG FURNITURE GROUP CO., LTD.",
+    "lieu": "Fujian",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://cn-schoolfurniture.en.alibaba.com/?xp=mdUo5-z4dvH4nrjM0z0PLga7ZIsvdfWRz6N7uHvwPvFJT1TSm1ksjJyvQr5_b9__oKk_fvELl3rZ_wVlVfi3OJlrf4p3NMTmKoIe9HIck5MsMbeanHAIqwcTEART57S-&cps_sk=te3unf2h&bm=cps&src=saf"
+  },
+  {
+    "cat": "Evénementielles",
+    "produit": "Stickers",
+    "nom": "Shenzhen Enjoy Technology Co., Ltd",
+    "lieu": "Guangdong",
+    "moq": 500,
+    "prix": "$0.20",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://enjoy168.en.alibaba.com/"
+  },
+  {
+    "cat": "Evénementielles",
+    "produit": "Catalogue",
+    "nom": "Shanghai Zixuan Printing Co., Ltd",
+    "lieu": "Shanghai",
+    "moq": 50,
+    "prix": "$1.50",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://shanghaizixuan.en.alibaba.com/"
+  },
+  {
+    "cat": "Evénementielles",
+    "produit": "Tente, cantine",
+    "nom": "Suzhou Wt Tent Co., Ltd.",
+    "lieu": "Jiangsu",
+    "moq": 18,
+    "prix": "$60.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://chinapartytent.en.alibaba.com/company_profile.html?request_id=AIMODE_Web_133395829353_1774519852007&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b&spm=a2700.aimode_thread"
+  },
+  {
+    "cat": "Evénementielles",
+    "produit": "Château gonflable",
+    "nom": "Guangzhou Waimar Animation Technology Co., Ltd.",
+    "lieu": "Guangzhou",
+    "moq": 1,
+    "prix": "$400.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://gzwaimar.en.alibaba.com/company_profile.html?request_id=AIMODE_Web_133395829353_1774519852007&aimode_page_id=e3itgkhtvngcat7k19d298743be225b7640288040b&spm=a2700.aimode_thread"
+  },
+  {
+    "cat": "Extérieur",
+    "produit": "Chicken coop",
+    "nom": "Zhejiang Kinplay Co, Ltd.",
+    "lieu": "Zhejiang",
+    "moq": 1,
+    "prix": "$250.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://kinplay.en.alibaba.com/"
+  },
+  {
+    "cat": "Extérieur",
+    "produit": "Tondeuse électrique",
+    "nom": "Envoor (Jiangsu) Intelligent Manufacturing Co.,Ltd",
+    "lieu": "Jiangsu",
+    "moq": 100,
+    "prix": "$302.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://envoor.en.alibaba.com/productgrouplist-906069721/Machine_%C3%A0_couper_l_herbe.html?spm=a2700.shop_index.88.26.680046c3NrVCcv"
+  },
+  {
+    "cat": "Extérieur",
+    "produit": "Fraiseuse",
+    "nom": "Shandong Skott Heavy Industry Co., Ltd.",
+    "lieu": "Shandong",
+    "moq": 1,
+    "prix": "$850.00",
+    "branding": false,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://www.alibaba.com/product-detail/Souffleuse-%C3%A0-neige-portative-%C3%A0-d%C3%A9marrage_1601216626647.html?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Extérieur",
+    "produit": "Outils de jardin",
+    "nom": "Shanghai Worth International Co., Ltd.",
+    "lieu": "Shanghai",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8618918293657",
+    "url": "https://worthgarden6.en.alibaba.com/?xp=1tnarlPLNXhokphU7rSuJzzCHCDnpCyYszx5H3d30h0NCsBTMHFKeLn4xogWqm3zoHNx2lbk4hU67lSDEJv1oCxiUwvKie7QPFKZdlijvYIsMbeanHAIqwcTEART57S-&cps_sk=2shi8cle&bm=cps&src=saf"
+  },
+  {
+    "cat": "Extérieur",
+    "produit": "Outils éléctrique",
+    "nom": "Envoor (Jiangsu) Intelligent Manufacturing Co.,Ltd",
+    "lieu": "Jiangsu",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://envoor.en.alibaba.com/productgrouplist-906069721/Machine_%C3%A0_couper_l_herbe.html?spm=a2700.shop_index.88.26.680046c3NrVCcv"
+  },
+  {
+    "cat": "Extérieur",
+    "produit": "Outils de jardin",
+    "nom": "Rhinoceros Manufacturing (zhongshan) Ltd.",
+    "lieu": "Guangdong",
+    "moq": 0,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613928197232",
+    "url": "https://rhino.en.alibaba.com/?xp=AEbVdBSGES_WRlHyIO3Jhh69Y7DqF_C72DoTZiRedBFBrYah81aiuKnMTsVijgPdS9yJ4ZhoAQSg4tbcBTenN72aRboAeMZHPSLN98a5MSssMbeanHAIqwcTEART57S-&cps_sk=75fa16pl&bm=cps&src=saf"
+  },
+  {
+    "cat": "Extérieur",
+    "produit": "Quincaillerie",
+    "nom": "Tianjin Bluekin Industries Limited",
+    "lieu": "Tianjin",
+    "moq": 100,
+    "prix": "Varie",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613920895975",
+    "url": "https://cnbluekin.en.alibaba.com/?xp=VB01UMLTf1x3absrZqxHMnjzqPmdrOxtTFaux_sBC3gZWVagmPYPhZGcs1U0y14SNKCpA3_9AMdaHQ1d0IELxYXn2lKvZuxg3c3dbY8foxssMbeanHAIqwcTEART57S-&cps_sk=cb31rbrl&bm=cps&src=saf"
+  },
+  {
+    "cat": "Kit(Set)",
+    "produit": "Kit barbe",
+    "nom": "Yiwu Zking Craft Co., Ltd.",
+    "lieu": "Zhejiang",
+    "moq": 20,
+    "prix": "$10.79",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://zhijincraft.en.alibaba.com/"
+  },
+  {
+    "cat": "Kit(Set)",
+    "produit": "Soins cheveux Set",
+    "nom": "Guangzhou Hodm Professionals Cosmetics Co., Ltd",
+    "lieu": "Guangzhou",
+    "moq": 48,
+    "prix": "$2.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://hoem.en.alibaba.com/productgrouplist-819830536/HAIR_CARE_SET.html?spm=a2700.shop_index.88.49.5c986df47baYJM"
+  },
+  {
+    "cat": "Kit(Set)",
+    "produit": "poudre cache calvitie",
+    "nom": "Guangzhou Aimengsi Cosmetics Factory",
+    "lieu": "Guangzhou",
+    "moq": 48,
+    "prix": "$3.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://gzaimengsi.en.alibaba.com/"
+  },
+  {
+    "cat": "Autres",
+    "produit": "Feuilles de papier sulfurisé",
+    "nom": "Jinan Guangmei Paper Products Co., Ltd.",
+    "lieu": "Jinan",
+    "moq": 100,
+    "prix": "$0.05",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8616063384366",
+    "url": "https://doilies.en.alibaba.com/fr_FR/index.html?spm=a2700.details.0.0.2fef5987hT9CGP&from=detail&productId=1600470792694"
+  },
+  {
+    "cat": "Autres",
+    "produit": "Peluche",
+    "nom": "Ying Zhiming (Nanjing) Commercial Trading Co., LTD.",
+    "lieu": "Nanjing",
+    "moq": 300,
+    "prix": "$3.87",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://yzm-textile.en.alibaba.com/?spm=a2700.9114905.0.0.1bf6710dGX0AgG"
+  },
+  {
+    "cat": "Autres",
+    "produit": "Emballage carton",
+    "nom": "Shenzhen Leader Display Pdts Ltd.",
+    "lieu": "Guangdong",
+    "moq": 100,
+    "prix": "$4.00",
+    "branding": true,
+    "wa": false,
+    "wa_num": "",
+    "url": "https://lddisplay.en.alibaba.com/?xp=km5Ovt05QrVEhtGyvUC_wMI1Yxx_Ev_Qg5q8yAJTx7xjCzfrQSCz3FoUEKcpum6Mm5SXkznm-F7TaiTran8x1enAmgaq0U9muT1pZqTpM8MsMbeanHAIqwcTEART57S-&cps_sk=6heu4dq3&bm=cps&src=saf"
+  },
+  {
+    "cat": "Autres",
+    "produit": "Etiquettes",
+    "nom": "Zhejiang Lantai Paper Product Co., Ltd.",
+    "lieu": "Zhejiang",
+    "moq": 1000,
+    "prix": "$0.05",
+    "branding": true,
+    "wa": true,
+    "wa_num": "8613088675888",
+    "url": "https://zjlantai.en.alibaba.com/?xp=MF1-AhymsX-YyXTejqk_llIJwixu1q6afNjy6IZLFPZtomOJ1WZNj8o4H3dYbd0uAVVN3QV3ewMRvKsDRo_ZEGezWBAwuJlgWy9h88xuNd0sMbeanHAIqwcTEART57S-&cps_sk=hemekgkv&bm=cps&src=saf"
+  }
+];
+
+// ══════ CODES D'ACCÈS ══════
+// À modifier : ajouter/supprimer des codes selon les achats
+// Format : 'CODE': 'type' (starter ou pro)
+const ACCESS_CODES = {
+  // STARTER — accès liste + calculateur
+  'SX29-CHINE-7K4M': 'starter',
+  // PRO — accès total
+  'SPRO-2847-WLQT': 'pro',
+};
+
+// ══════ ÉTAT ══════
+let userPack = null; // null=public, 'starter', 'pro'
+let activeCat = 'all';
+const watched = new Set();
+let aiRunning = false;
+
+// ══════ LOGIN ══════
+function switchTab(tab) {
+  document.getElementById('tab-starter').style.display = tab === 'starter' ? '' : 'none';
+  document.getElementById('tab-pro').style.display = tab === 'pro' ? '' : 'none';
+  document.querySelectorAll('.ltab').forEach((b, i) => b.classList.toggle('active', (i === 0 && tab === 'starter') || (i === 1 && tab === 'pro')));
+}
+
+function tryLogin(type) {
+  const code = document.getElementById('code-' + type).value.trim().toUpperCase();
+  const err = document.getElementById('err-' + type);
+  if (!code) { err.textContent = 'Saisis ton code.'; return; }
+  const found = ACCESS_CODES[code];
+  if (!found) { err.textContent = 'Code incorrect. Vérifie ton email après achat.'; return; }
+  if (type === 'starter' && found === 'pro') { err.textContent = 'C\'est un code Pro, utilise l\'onglet Pro.'; return; }
+  if (type === 'pro' && found === 'starter') { err.textContent = 'C\'est un code Starter. Utilise l\'onglet Starter.'; return; }
+  err.textContent = '';
+  userPack = found;
+  sessionStorage.setItem('spx-pack', found);
+  sessionStorage.setItem('spx-code', code);
+  launch();
+}
+
+function enterPublic() {
+  userPack = null;
+  launch();
+}
+
+function logout() {
+  sessionStorage.removeItem('spx-pack');
+  sessionStorage.removeItem('spx-code');
+  userPack = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+}
+
+// ══════ LAUNCH ══════
+function launch() {
+  document.getElementById('login-screen').style.display = 'none';
+  showIntro(userPack, function() {
+    document.getElementById('app-screen').style.display = 'block';
+    setupUI();
+    go('dashboard');
+    buildSupplierFilters();
+    renderSuppliers();
+    calcMarge();
+    buildGuide();
+  });
+}
+
+function setupUI() {
+  const pill = document.getElementById('pack-pill');
+  const ftxt = document.getElementById('pack-footer-txt');
+  if (userPack === 'pro') {
+    pill.className = 'pack-pill pill-pro';
+    pill.textContent = 'Pack Pro ✓';
+    ftxt.textContent = 'Accès complet · Merci !';
+  } else if (userPack === 'starter') {
+    pill.className = 'pack-pill pill-starter';
+    pill.textContent = 'Pack Starter';
+    ftxt.textContent = 'Passe en Pro pour tout débloquer';
+  } else {
+    pill.className = 'pack-pill pill-public';
+    pill.textContent = 'Visiteur';
+    ftxt.textContent = 'Achète un pack pour accéder au contenu';
+  }
+
+  // nav locks
+  const proOnly = ['nav-modules-lock', 'nav-guide-lock', 'nav-analyse-lock', 'nav-community-lock'];
+  proOnly.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = userPack === 'pro' ? 'none' : '';
+  });
+}
+
+// ══════ NAVIGATION ══════
+const pageMeta = {
+  dashboard: ['Dashboard', 'Vue d\'ensemble'],
+  suppliers: ['Fournisseurs', '102 fournisseurs vérifiés'],
+  calculateur: ['Calculateur de marge', 'Calcule ton coût réel'],
+  modules: ['Formation vidéo', '6 modules · ~36 min'],
+  guide: ['Guide 7 jours', '21 actions concrètes'],
+  analyse: ['Analyse IA', 'Ton idée produit analysée'],
+  community: ['Communauté', 'Conférences, Q&A, fournisseurs'],
+};
+
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+  const [title, sub] = pageMeta[id] || [id, ''];
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-sub').textContent = sub;
+  // page-specific setup
+  if (id === 'dashboard') buildDashboard();
+  if (id === 'modules') setupModulesPage();
+  if (id === 'guide') setupGuidePage();
+  if (id === 'analyse') setupAnalysePage();
+  if (id === 'community') setupCommunityPage();
+  window.scrollTo(0, 0);
+}
+
+// ══════ DASHBOARD ══════
+function buildDashboard() {
+  if (!userPack) {
+    document.getElementById('dash-public').style.display = '';
+    document.getElementById('dash-auth').style.display = 'none';
+    demoCalc();
+    return;
+  }
+  document.getElementById('dash-public').style.display = 'none';
+  document.getElementById('dash-auth').style.display = '';
+
+  // upgrade banner for starter
+  const ub = document.getElementById('upgrade-banner-dash');
+  if (userPack === 'starter') {
+    ub.innerHTML = `<div class="upgrade-banner"><div class="icon">⚡</div><div class="txt"><h4>Pack Pro disponible</h4><p>Formation vidéo, guide 7 jours, analyse IA et communauté privée avec conférences live.</p></div><a href="https://simporex.ch" class="upgrade-cta" target="_blank">Voir le Pro</a></div>`;
+  } else { ub.innerHTML = ''; }
+
+  // stats
+  const stats = document.getElementById('dash-stats');
+  const modCount = watched.size;
+  if (userPack === 'pro') {
+    stats.innerHTML = `
+      <div class="stat"><span class="stat-n">${modCount}/6</span><span class="stat-l">Modules vus</span></div>
+      <div class="stat"><span class="stat-n">102</span><span class="stat-l">Fournisseurs</span></div>
+      <div class="stat"><span class="stat-n">∞</span><span class="stat-l">Accès à vie</span></div>
+    `;
+    document.getElementById('prog-section').style.display = '';
+    updateProgress();
+  } else {
+    stats.innerHTML = `
+      <div class="stat"><span class="stat-n">102</span><span class="stat-l">Fournisseurs</span></div>
+      <div class="stat"><span class="stat-n">✓</span><span class="stat-l">Calculateur</span></div>
+      <div class="stat"><span class="stat-n">🔒</span><span class="stat-l">Formation Pro</span></div>
+    `;
+    document.getElementById('prog-section').style.display = 'none';
+  }
+
+  // quick access
+  const qa = document.getElementById('quick-access');
+  qa.innerHTML = `
+    <div class="card card-sm card-action" onclick="go('suppliers')"><div style="font-size:1.2rem;margin-bottom:.4rem">🇨🇳</div><div style="font-family:'Syne',sans-serif;font-size:.84rem;font-weight:600;margin-bottom:.2rem">Liste fournisseurs</div><div style="font-size:.72rem;color:var(--gr)">102 fournisseurs vérifiés</div></div>
+    <div class="card card-sm card-action" onclick="go('calculateur')"><div style="font-size:1.2rem;margin-bottom:.4rem">📊</div><div style="font-family:'Syne',sans-serif;font-size:.84rem;font-weight:600;margin-bottom:.2rem">Calculateur</div><div style="font-size:.72rem;color:var(--gr)">Marge en temps réel</div></div>
+    ${userPack === 'pro' ? `
+    <div class="card card-sm card-action" onclick="go('modules')"><div style="font-size:1.2rem;margin-bottom:.4rem">🎬</div><div style="font-family:'Syne',sans-serif;font-size:.84rem;font-weight:600;margin-bottom:.2rem">Formation</div><div style="font-size:.72rem;color:var(--gr)">6 modules · ~36 min</div></div>
+    <div class="card card-sm card-action" onclick="go('community')"><div style="font-size:1.2rem;margin-bottom:.4rem">💬</div><div style="font-family:'Syne',sans-serif;font-size:.84rem;font-weight:600;margin-bottom:.2rem">Communauté</div><div style="font-size:.72rem;color:var(--gr)">Conférences &amp; Q&A</div></div>
+    ` : `
+    <div class="card card-sm card-action" onclick="showUpgradeModal()" style="opacity:.6;border-color:rgba(240,160,48,.2)"><div style="font-size:1.2rem;margin-bottom:.4rem">🎬</div><div style="font-family:'Syne',sans-serif;font-size:.84rem;font-weight:600;margin-bottom:.2rem">Formation 🔒</div><div style="font-size:.72rem;color:var(--amb)">Pack Pro requis</div></div>
+    <div class="card card-sm card-action" onclick="showUpgradeModal()" style="opacity:.6;border-color:rgba(240,160,48,.2)"><div style="font-size:1.2rem;margin-bottom:.4rem">💬</div><div style="font-family:'Syne',sans-serif;font-size:.84rem;font-weight:600;margin-bottom:.2rem">Communauté 🔒</div><div style="font-size:.72rem;color:var(--amb)">Pack Pro requis</div></div>
+    `}
+  `;
+
+  // community teaser or full
+  const dc = document.getElementById('dash-community');
+  if (userPack === 'pro') {
+    dc.innerHTML = `<div class="community-block" style="padding:1.5rem"><span class="community-icon">💬</span><h3>Communauté privée</h3><p style="font-size:.78rem;color:var(--gr-l);max-width:380px;margin:.35rem auto .9rem;line-height:1.6">Conférences live, Q&A, nouveaux fournisseurs et discussions entre membres.</p><p style=\"font-size:.75rem;color:var(--gr);margin:.3rem auto .85rem;max-width:360px;line-height:1.6\">Entre ton numéro, on te reçoit par email et t'ajoute sous 24h.</p><a href="https://wa.me/TONNUMERO" class="wa-btn" style="font-size:.8rem;padding:9px 18px">💬 Rejoindre WhatsApp</a></div>`;
+  } else {
+    dc.innerHTML = '';
+  }
+}
+
+// ══════ SUPPLIERS ══════
+function buildSupplierFilters() {
+  const row = document.getElementById('cat-filters');
+  row.innerHTML = `<div class="search-wrap"><input type="text" placeholder="Chercher..." oninput="renderSuppliers()" id="sup-q"></div>`;
+  const allBtn = document.createElement('button');
+  allBtn.className = 'fbtn active'; allBtn.textContent = 'Tous';
+  allBtn.onclick = () => { activeCat = 'all'; updateFBtns(allBtn); renderSuppliers(); };
+  row.appendChild(allBtn);
+  [...new Set(SUPPLIERS.map(s => s.cat))].forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'fbtn'; b.textContent = cat;
+    b.onclick = () => { activeCat = cat; updateFBtns(b); renderSuppliers(); };
+    row.appendChild(b);
+  });
+}
+
+function updateFBtns(active) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('active', b === active));
+}
+
+function renderSuppliers() {
+  const q = (document.getElementById('sup-q')?.value || '').toLowerCase();
+  const list = SUPPLIERS.filter(s => {
+    if (activeCat !== 'all' && s.cat !== activeCat) return false;
+    if (q && !s.produit.toLowerCase().includes(q) && !s.nom.toLowerCase().includes(q) && !s.lieu.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('sup-tbody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--gr)">Aucun résultat</td></tr>';
+    document.getElementById('sup-count').textContent = '';
+    return;
+  }
+
+  // For public/starter, blur last rows as teaser for canton suppliers
+  // All 102 are accessible for starter (they paid for the list)
+  // Public: blur after row 8 to tease
+  const visibleCount = (!userPack) ? 8 : list.length;
+  tbody.innerHTML = list.map((s, i) => {
+    const blur = i >= visibleCount;
+    return `<tr class="${blur ? 'blurred-row' : ''}">
+      <td class="td-name">${s.produit}</td>
+      <td>${s.nom}</td>
+      <td>${s.lieu}</td>
+      <td>${s.moq} u.</td>
+      <td class="td-price">${s.prix}</td>
+      <td><span class="bage ${s.branding ? 'bage-y' : 'bage-n'}">${s.branding ? '✓' : '—'}</span></td>
+      <td><span class="bage ${s.wa ? 'bage-y' : 'bage-n'}">${s.wa ? '✓' : '—'}</span></td>
+      <td>${blur ? '' : `<a href="${s.url}" target="_blank" class="ali-link">Alibaba ↗</a>`}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('sup-count').textContent = list.length + ' fournisseur' + (list.length > 1 ? 's' : '');
+
+  if (!userPack && list.length > 8) {
+    document.getElementById('sup-lock-banner').style.display = '';
+    document.getElementById('sup-lock-banner').innerHTML = `<div class="card" style="text-align:center;padding:1.5rem;background:rgba(240,160,48,.05);border-color:rgba(240,160,48,.2)"><div style="font-size:.85rem;font-weight:600;color:var(--wh);margin-bottom:.4rem">🔒 ${list.length - 8} fournisseurs masqués</div><div style="font-size:.75rem;color:var(--gr-l);margin-bottom:.9rem">Accède à la liste complète avec le Pack Starter à 29€.</div><button class="upgrade-cta" onclick="logout()">Obtenir l'accès complet</button></div>`;
+  } else { document.getElementById('sup-lock-banner').style.display = 'none'; }
+}
+
+// ══════ CALCULATEUR ══════
+function calcMarge() {
+  const g = id => parseFloat(document.getElementById(id)?.value) || 0;
+  const prix = g('c-prix'), brand = g('c-brand'), pack = g('c-pack'), fx = g('c-fx') || .92;
+  const qty = g('c-qty') || 1, transport = g('c-transport'), dedouane = g('c-dedouane');
+  const droits = g('c-droits'), tva = g('c-tva'), vente = g('c-vente');
+  const plat = g('c-plat'), pub = g('c-pub');
+  const usine = (prix + brand + pack) * fx;
+  const transu = transport / qty;
+  const dedouaneu = dedouane / qty;
+  const cif = usine + transu;
+  const droitsu = cif * (droits / 100);
+  const tvau = (cif + droitsu) * (tva / 100);
+  const total = usine + transu + dedouaneu + droitsu + tvau;
+  const frateu = vente * (plat / 100);
+  const marge = vente - total - frateu - pub;
+  const taux = vente > 0 ? marge / vente * 100 : 0;
+  const f = v => v.toFixed(2) + ' CHF';
+  const s = id => { const el = document.getElementById(id); if (el) el.textContent = arguments[1]; };
+  document.getElementById('r-usine').textContent = f(usine);
+  document.getElementById('r-transport').textContent = f(transu);
+  document.getElementById('r-dedouane').textContent = f(dedouaneu);
+  document.getElementById('r-droits').textContent = f(droitsu);
+  document.getElementById('r-tva').textContent = f(tvau);
+  document.getElementById('r-total-u').textContent = f(total);
+  document.getElementById('r-marge').textContent = f(marge);
+  const te = document.getElementById('r-taux');
+  te.textContent = taux.toFixed(1) + '%';
+  te.style.color = taux >= 30 ? 'var(--teal-l)' : taux >= 15 ? 'var(--amb)' : 'var(--red)';
+  document.getElementById('r-bar').style.width = Math.max(0, Math.min(100, taux)).toFixed(0) + '%';
+  document.getElementById('r-total').textContent = f(marge * qty);
+}
+
+// ══════ DEMO CALC (public) ══════
+function demoCalc() {
+  const prix = parseFloat(document.getElementById('d-prix')?.value) || 4;
+  const vente = parseFloat(document.getElementById('d-vente')?.value) || 29.9;
+  const qty = parseFloat(document.getElementById('d-qty')?.value) || 500;
+  const plat = parseFloat(document.getElementById('d-plat')?.value) || 5;
+  const usine = prix * 0.92;
+  const frateu = vente * (plat / 100);
+  const marge = vente - usine - frateu;
+  const taux = vente > 0 ? marge / vente * 100 : 0;
+  const rn = document.getElementById('d-result-n');
+  const rl = document.getElementById('d-result-l');
+  if (!rn) return;
+  rn.textContent = marge.toFixed(2) + ' CHF';
+  rn.style.color = taux >= 30 ? 'var(--teal-l)' : taux >= 15 ? 'var(--amb)' : 'var(--red)';
+  rl.textContent = `Marge estimée ${taux.toFixed(0)}% — calcul simplifié (sans douanes ni TVA)`;
+}
+
+// ══════ MODULES PAGE ══════
+function setupModulesPage() {
+  const lock = document.getElementById('modules-lock-wrap');
+  const content = document.getElementById('modules-content');
+  if (userPack === 'pro') { lock.style.display = 'none'; content.style.display = ''; }
+  else { lock.style.display = ''; content.style.display = 'none'; }
+}
+
+function toggleMod(head) {
+  const row = head.closest('.mod-row');
+  row.classList.toggle('open', !row.classList.contains('open'));
+  if (row.classList.contains('open')) watched.add(row.dataset.mod);
+  updateProgress();
+}
+
+function updateProgress() {
+  const n = watched.size;
+  const pct = (n / 6 * 100).toFixed(0);
+  ['prog-fill', 'mod-prog-fill'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = pct + '%'; });
+  ['prog-txt', 'mod-prog-txt'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = n + ' / 6'; });
+}
+
+// ══════ GUIDE PAGE ══════
+function setupGuidePage() {
+  const lock = document.getElementById('guide-lock-wrap');
+  const content = document.getElementById('guide-content');
+  if (userPack === 'pro') { lock.style.display = 'none'; content.style.display = ''; }
+  else { lock.style.display = ''; content.style.display = 'none'; }
+}
+
+function buildGuide() {
+  const days = [
+    {num:'JOUR 1',title:'Trouver ton produit',actions:[
+      {txt:'Définir ton produit cible',detail:'1 produit précis, niche claire = sourcing efficace'},
+      {txt:'Identifier 3 fournisseurs sur Alibaba',detail:'Filtres : Trade Assurance + Verified + Response Rate > 80%'},
+      {txt:'Vérifier les profils',detail:'Business License, vidéo usine, historique — checklist module 02'},
+    ]},
+    {num:'JOUR 2',title:'Premier contact',actions:[
+      {txt:'Envoyer le message de contact',detail:'Template anglais du module 03 aux 3 fournisseurs'},
+      {txt:'Noter les premières réponses',detail:'Prix, MOQ, délai, branding'},
+      {txt:'Comparer les 3 offres',detail:'Tableau : prix / MOQ / délai / réactivité'},
+    ]},
+    {num:'JOUR 3',title:'Négocier',actions:[
+      {txt:'Négocier prix et MOQ',detail:'Scripts module 03 — jamais le 1er prix'},
+      {txt:'Demander un échantillon',detail:'Max 100 USD, valider avant production série'},
+      {txt:'Confirmer le fournisseur retenu',detail:'Élimine les autres, focalise-toi sur le meilleur'},
+    ]},
+    {num:'JOUR 4',title:'Valider la marge',actions:[
+      {txt:'Calculer la marge réelle',detail:'Utilise le calculateur avec tous les frais'},
+      {txt:'Vérifier marge > 30%',detail:'Si non, renégocie ou change de produit'},
+      {txt:'Choisir le mode de transport',detail:'Valeur > 5 USD/kg → avion, sinon → bateau'},
+    ]},
+    {num:'JOUR 5',title:"Valider l'échantillon",actions:[
+      {txt:"Valider l'échantillon reçu",detail:'Qualité, finitions, conformité photos, packaging'},
+      {txt:'Contacter un transitaire',detail:'5 questions module 04'},
+      {txt:'Calculer droits de douane',detail:'Code HS + taux TVA destination'},
+    ]},
+    {num:'JOUR 6',title:'Finaliser',actions:[
+      {txt:'Valider le brief branding',detail:'Template branding module 05'},
+      {txt:'Confirmer commande par écrit',detail:'Qté, prix, MOQ, délai, Incoterm FOB'},
+      {txt:'Préparer le paiement',detail:'Trade Assurance Alibaba — acompte 30%'},
+    ]},
+    {num:'JOUR 7',title:'Passer commande',actions:[
+      {txt:'Passer la commande officielle',detail:'Via Trade Assurance — garde tous les échanges'},
+      {txt:'Confirmer suivi production',detail:'Photo de production dans 5-7 jours'},
+      {txt:'Préparer la vente',detail:'Canal de vente + fiches produit'},
+    ]},
+  ];
+  const done = new Set(JSON.parse(localStorage.getItem('spx-guide') || '[]'));
+  document.getElementById('guide-content').innerHTML = days.map((d, di) => `
+    <div class="day-block">
+      <div class="day-head"><span class="day-tag">${d.num}</span><span class="day-title-txt">${d.title}</span></div>
+      <div class="day-body">${d.actions.map((a, ai) => {
+        const k = di + '-' + ai;
+        return `<div class="act-item ${done.has(k) ? 'done' : ''}" onclick="toggleAct(this,'${k}')">
+          <div class="chk ${done.has(k) ? 'on' : ''}"></div>
+          <div><div class="act-txt">${a.txt}</div><div class="act-detail">${a.detail}</div></div>
+        </div>`;
+      }).join('')}</div>
+    </div>`).join('');
+}
+
+function toggleAct(el, key) {
+  const done = new Set(JSON.parse(localStorage.getItem('spx-guide') || '[]'));
+  done.has(key) ? done.delete(key) : done.add(key);
+  localStorage.setItem('spx-guide', JSON.stringify([...done]));
+  el.classList.toggle('done', done.has(key));
+  el.querySelector('.chk').classList.toggle('on', done.has(key));
+}
+
+// ══════ ANALYSE IA ══════
+function setupAnalysePage() {
+  const lock = document.getElementById('analyse-lock-wrap');
+  const content = document.getElementById('analyse-content');
+  if (userPack === 'pro') { lock.style.display = 'none'; content.style.display = ''; }
+  else { lock.style.display = ''; content.style.display = 'none'; }
+}
+
+async function runAI() {
+  if (aiRunning) return;
+  const idea = document.getElementById('ai-idea').value.trim();
+  if (!idea) return;
+  aiRunning = true;
+  const btn = document.getElementById('ai-btn');
+  const out = document.getElementById('ai-out');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Analyse en cours...';
+  out.className = 'ai-out show';
+  out.textContent = '';
+  const cats = {};
+  SUPPLIERS.forEach(s => cats[s.cat] = (cats[s.cat] || 0) + 1);
+  const supList = Object.entries(cats).map(([k, v]) => k + ': ' + v).join(', ');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{role: 'user', content: `Tu es expert en import Chine pour le marché suisse/européen.\n\nFournisseurs disponibles (liste Simporex) : ${supList}\n\nIdée client : ${idea}\n\nAnalyse en 5 points :\n1. VIABILITÉ : Adapté à l'import Chine pour marché suisse/EU ?\n2. MARGE ESTIMÉE : Prix usine estimé, prix de vente réaliste CHF, marge brute\n3. FOURNISSEURS : Correspondance dans la liste Simporex ?\n4. RISQUES : 2-3 risques principaux\n5. RECOMMANDATION : Lance-toi ou ajuste ?\n\nFrançais, concis, 280 mots max.`}]
+      })
+    });
+    const data = await res.json();
+    out.textContent = data.content?.[0]?.text || 'Erreur lors de l\'analyse.';
+  } catch { out.textContent = 'Erreur réseau. Réessaie.'; }
+  btn.disabled = false;
+  btn.innerHTML = '✦ Analyser mon idée';
+  aiRunning = false;
+}
+
+// ══════ COMMUNITY PAGE ══════
+function setupCommunityPage() {
+  const lock = document.getElementById('community-lock-wrap');
+  const content = document.getElementById('community-content');
+  if (userPack === 'pro') { lock.style.display = 'none'; content.style.display = ''; }
+  else { lock.style.display = ''; content.style.display = 'none'; }
+}
+
+// ══════ MODAL ══════
+function showUpgradeModal() { document.getElementById('upgrade-modal').classList.add('open'); }
+function closeModal() { document.getElementById('upgrade-modal').classList.remove('open'); }
+document.getElementById('upgrade-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+
+
+// ══════ INTRO ANIMATION ══════
+function showIntro(pack, onDone) {
+  const el = document.getElementById('intro-anim');
+  if (!el) { onDone(); return; }
+  el.style.display = 'flex';
+
+  const labels = { starter: 'Pack Starter · Accès activé', pro: 'Pack Pro · Accès complet' };
+  const lbl = document.getElementById('intro-pack-label');
+  if (lbl) lbl.textContent = labels[pack] || 'Mode découverte';
+
+  function animCount(id, target, dur) {
+    const cel = document.getElementById(id);
+    if (!cel) return;
+    const t0 = performance.now();
+    (function step(now) {
+      const p = Math.min((now - t0) / dur, 1);
+      cel.textContent = Math.round(p * p * target);
+      if (p < 1) requestAnimationFrame(step);
+    })(performance.now());
+  }
+
+  // Step 1: show logo (scale up)
+  setTimeout(() => {
+    const logo = document.getElementById('intro-logo');
+    if (logo) logo.style.transform = 'scale(1)';
+  }, 50);
+
+  // Step 2: wordmark + tagline fade in
+  setTimeout(() => {
+    ['intro-word','intro-tag'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }
+    });
+  }, 400);
+
+  // Step 3: stats + counter
+  setTimeout(() => {
+    const stats = document.getElementById('intro-stats');
+    if (stats) stats.style.opacity = '1';
+    animCount('istat-f', 102, 1100);
+    animCount('istat-m', 47, 900);
+    animCount('istat-p', 12, 700);
+  }, 700);
+
+  // Step 4: badge + loading bar
+  setTimeout(() => {
+    ['intro-badge','intro-loading'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.opacity = '1';
+    });
+    const bar = document.getElementById('intro-bar');
+    if (bar) bar.style.width = '100%';
+  }, 1000);
+
+  // Step 5: fade out entire intro
+  setTimeout(() => {
+    el.style.transition = 'opacity .45s ease';
+    el.style.opacity = '0';
+    setTimeout(() => {
+      el.style.display = 'none';
+      el.style.opacity = '1';
+      el.style.transition = '';
+      onDone();
+    }, 460);
+  }, 2800);
+}
+
+function submitCommunity(ctx) {
+  const input = document.getElementById('comm-tel-' + ctx);
+  const tel = input.value.trim();
+  if (!tel) { input.style.borderColor = 'var(--red)'; setTimeout(() => input.style.borderColor = '', 1500); return; }
+  const form = document.getElementById('comm-form-' + ctx);
+  const success = document.getElementById('comm-success-' + ctx);
+  // Send via mailto (opens email client) — fallback to fetch if available
+  const subject = encodeURIComponent('Nouvelle demande communauté Simporex');
+  const body = encodeURIComponent('Bonjour Chenoa,\n\nUne nouvelle personne souhaite rejoindre la communauté Simporex.\n\nNuméro de téléphone : ' + tel + '\n\nPack : ' + (userPack || 'public') + '\n\nMerci de l\'ajouter manuellement au groupe WhatsApp.\n\n— App Simporex');
+  window.location.href = 'mailto:contact@simporex.ch?subject=' + subject + '&body=' + body;
+  form.style.display = 'none';
+  success.classList.add('show');
+}
+
+// ══════ AUTO-LOGIN (session) ══════
+(function() {
+  const saved = sessionStorage.getItem('spx-pack');
+  if (saved) { userPack = saved; launch(); }
+})();
+</script>
+</body>
+</html>
